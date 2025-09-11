@@ -1,0 +1,369 @@
+//
+//  AuthenticationService.swift
+//  LibraryAuApp
+//
+//  Created by Mehmet Mert Mazıcı on 11.09.2025.
+//
+
+import Foundation
+import FirebaseAuth
+import FirebaseFirestore
+import Combine
+
+
+// MARK: - AuthenticationService
+// Firebase Authentication ile kullanıcı yönetimi
+class AuthenticationService: ObservableObject {
+    
+    // MARK: - Singleton
+    static let shared = AuthenticationService()
+    
+    // MARK: - Published Properties
+    @Published var isSignedIn = false
+    @Published var currentUser: User?
+    @Published var currentAdminUser: AdminUser?
+    @Published var authState: AuthState = .idle
+    
+    // MARK: - Private Properties
+    private var authStateHandle: AuthStateDidChangeListenerHandle?
+    private var cancellables = Set<AnyCancellable>()
+    
+    // MARK: - Init
+    private init() {
+        setupAuthStateListener()
+    }
+    
+    deinit {
+        if let handle = authStateHandle {
+            Auth.auth().removeStateDidChangeListener(handle)
+        }
+    }
+    
+    // MARK: - Auth State Listener
+    private func setupAuthStateListener() {
+        authStateHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+            DispatchQueue.main.async {
+                self?.currentUser = user
+                self?.isSignedIn = user != nil
+                
+                if let user = user {
+                    self?.loadAdminUserData(for: user.uid)
+                } else {
+                    self?.currentAdminUser = nil
+                    self?.authState = .signedOut
+                }
+            }
+        }
+    }
+    
+    // MARK: - Load Admin User Data
+    private func loadAdminUserData(for userId: String) {
+        FirebaseService.shared.fetchAdminUser(userId: userId)
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    if case .failure(let error) = completion {
+                        print("Admin kullanıcı verisi yüklenemedi: \(error)")
+                        self?.authState = .error("Kullanıcı verisi yüklenemedi")
+                    }
+                },
+                receiveValue: { [weak self] adminUser in
+                    self?.currentAdminUser = adminUser
+                    
+                    if let adminUser = adminUser {
+                        if adminUser.isActive {
+                            self?.authState = .signedIn
+                        } else {
+                            self?.authState = .pendingApproval
+                        }
+                    } else {
+                        self?.authState = .error("Kullanıcı verisi bulunamadı")
+                    }
+                }
+            )
+            .store(in: &cancellables)
+    }
+}
+
+// MARK: - Authentication Methods
+extension AuthenticationService {
+    
+    /// Kullanıcı kayıt işlemi
+    /// - Parameters:
+    ///   - email: E-posta adresi
+    ///   - password: Şifre
+    ///   - displayName: Görüntülenecek ad
+    /// - Returns: Kayıt sonucu publisher
+    func signUp(email: String, password: String, displayName: String) -> AnyPublisher<Void, Error> {
+        authState = .loading
+        
+        return Future<Void, Error> { [weak self] promise in
+            Auth.auth().createUser(withEmail: email, password: password) { authResult, error in
+                if let error = error {
+                    DispatchQueue.main.async {
+                        self?.authState = .error(error.localizedDescription)
+                    }
+                    promise(.failure(error))
+                    return
+                }
+                
+                guard let user = authResult?.user else {
+                    let error = AuthError.userCreationFailed
+                    DispatchQueue.main.async {
+                        self?.authState = .error(error.localizedDescription)
+                    }
+                    promise(.failure(error))
+                    return
+                }
+                
+                // Kullanıcı profilini güncelle
+                let changeRequest = user.createProfileChangeRequest()
+                changeRequest.displayName = displayName
+                changeRequest.commitChanges { error in
+                    if let error = error {
+                        print("Profil güncellenemedi: \(error)")
+                    }
+                }
+                
+                // AdminUser verisini Firestore'a kaydet
+                let adminUser = AdminUser(
+                    email: email,
+                    displayName: displayName,
+                    isSuperAdmin: false  // Normal admin olarak kaydet
+                )
+                
+                FirebaseService.shared.saveAdminUser(adminUser)
+                    .sink(
+                        receiveCompletion: { completion in
+                            if case .failure(let error) = completion {
+                                DispatchQueue.main.async {
+                                    self?.authState = .error("Kullanıcı profili kaydedilemedi")
+                                }
+                                promise(.failure(error))
+                            }
+                        },
+                        receiveValue: {
+                            DispatchQueue.main.async {
+                                self?.authState = .pendingApproval
+                            }
+                            promise(.success(()))
+                        }
+                    )
+                    .store(in: &self?.cancellables ?? Set<AnyCancellable>())
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// Kullanıcı giriş işlemi
+    /// - Parameters:
+    ///   - email: E-posta adresi
+    ///   - password: Şifre
+    /// - Returns: Giriş sonucu publisher
+    func signIn(email: String, password: String) -> AnyPublisher<Void, Error> {
+        authState = .loading
+        
+        return Future<Void, Error> { [weak self] promise in
+            Auth.auth().signIn(withEmail: email, password: password) { authResult, error in
+                if let error = error {
+                    DispatchQueue.main.async {
+                        self?.authState = .error(error.localizedDescription)
+                    }
+                    promise(.failure(error))
+                    return
+                }
+                
+                // AuthStateListener otomatik olarak kullanıcı durumunu güncelleyecek
+                promise(.success(()))
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// Kullanıcı çıkış işlemi
+    func signOut() -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { [weak self] promise in
+            do {
+                try Auth.auth().signOut()
+                DispatchQueue.main.async {
+                    self?.currentUser = nil
+                    self?.currentAdminUser = nil
+                    self?.isSignedIn = false
+                    self?.authState = .signedOut
+                }
+                promise(.success(()))
+            } catch {
+                promise(.failure(error))
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// Şifre sıfırlama e-postası gönder
+    /// - Parameter email: E-posta adresi
+    /// - Returns: Şifre sıfırlama sonucu publisher
+    func resetPassword(email: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            Auth.auth().sendPasswordReset(withEmail: email) { error in
+                if let error = error {
+                    promise(.failure(error))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// E-posta doğrulama gönder
+    func sendEmailVerification() -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            guard let user = Auth.auth().currentUser else {
+                promise(.failure(AuthError.userNotFound))
+                return
+            }
+            
+            user.sendEmailVerification { error in
+                if let error = error {
+                    promise(.failure(error))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }.eraseToAnyPublisher()
+    }
+}
+
+// MARK: - User Permission Checks
+extension AuthenticationService {
+    
+    /// Süper admin yetkisi var mı?
+    var isSuperAdmin: Bool {
+        return currentAdminUser?.isSuperAdmin ?? false
+    }
+    
+    /// Admin yetkisi var mı? (onaylanmış)
+    var isApprovedAdmin: Bool {
+        return currentAdminUser?.isActive ?? false
+    }
+    
+    /// Belirli bir izin var mı kontrol et
+    /// - Parameter permission: Kontrol edilecek izin
+    /// - Returns: İzin varsa true
+    func hasPermission(_ permission: Permission) -> Bool {
+        guard let adminUser = currentAdminUser, adminUser.isActive else {
+            return false
+        }
+        
+        let userRole: UserRole = adminUser.isSuperAdmin ? .superAdmin : .admin
+        return userRole.permissions.contains(permission)
+    }
+    
+    /// Birden fazla izin var mı kontrol et
+    /// - Parameter permissions: Kontrol edilecek izinler
+    /// - Returns: Tüm izinler varsa true
+    func hasPermissions(_ permissions: [Permission]) -> Bool {
+        return permissions.allSatisfy { hasPermission($0) }
+    }
+}
+
+// MARK: - Helper Methods
+extension AuthenticationService {
+    
+    /// E-posta validasyonu
+    /// - Parameter email: Kontrol edilecek e-posta
+    /// - Returns: Geçerli ise true
+    func isValidEmail(_ email: String) -> Bool {
+        let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+        let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
+        return emailPredicate.evaluate(with: email)
+    }
+    
+    /// Şifre validasyonu
+    /// - Parameter password: Kontrol edilecek şifre
+    /// - Returns: (geçerli mi, hata mesajı)
+    func validatePassword(_ password: String) -> (isValid: Bool, message: String?) {
+        if password.count < 6 {
+            return (false, "Şifre en az 6 karakter olmalıdır")
+        }
+        
+        if password.count > 50 {
+            return (false, "Şifre 50 karakterden uzun olamaz")
+        }
+        
+        // Basit güvenlik kontrolleri
+        let hasLetter = password.rangeOfCharacter(from: .letters) != nil
+        let hasNumber = password.rangeOfCharacter(from: .decimalDigits) != nil
+        
+        if !hasLetter || !hasNumber {
+            return (false, "Şifre en az bir harf ve bir rakam içermelidir")
+        }
+        
+        return (true, nil)
+    }
+    
+    /// Form validasyonu (kayıt için)
+    /// - Parameters:
+    ///   - email: E-posta
+    ///   - password: Şifre
+    ///   - displayName: Görüntülenecek ad
+    /// - Returns: (geçerli mi, hata mesajları)
+    func validateRegistrationForm(email: String, password: String, displayName: String) -> (isValid: Bool, errors: [String]) {
+        var errors: [String] = []
+        
+        if displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            errors.append("Ad soyad boş olamaz")
+        }
+        
+        if !isValidEmail(email) {
+            errors.append("Geçerli bir e-posta adresi giriniz")
+        }
+        
+        let passwordValidation = validatePassword(password)
+        if !passwordValidation.isValid, let message = passwordValidation.message {
+            errors.append(message)
+        }
+        
+        return (errors.isEmpty, errors)
+    }
+}
+
+// MARK: - Auth State Enum
+enum AuthState: Equatable {
+    case idle
+    case loading
+    case signedIn
+    case signedOut
+    case pendingApproval
+    case error(String)
+    
+    var isLoading: Bool {
+        if case .loading = self { return true }
+        return false
+    }
+    
+    var errorMessage: String? {
+        if case .error(let message) = self { return message }
+        return nil
+    }
+}
+
+// MARK: - Auth Errors
+enum AuthError: Error, LocalizedError {
+    case userCreationFailed
+    case userNotFound
+    case invalidCredentials
+    case networkError
+    case userNotApproved
+    
+    var errorDescription: String? {
+        switch self {
+        case .userCreationFailed:
+            return "Kullanıcı oluşturulamadı"
+        case .userNotFound:
+            return "Kullanıcı bulunamadı"
+        case .invalidCredentials:
+            return "Geçersiz kullanıcı bilgileri"
+        case .networkError:
+            return "Ağ bağlantı hatası"
+        case .userNotApproved:
+            return "Kullanıcı henüz onaylanmamış"
+        }
+    }
+}
