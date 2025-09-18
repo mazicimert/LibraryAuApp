@@ -28,6 +28,7 @@ class AuthenticationService: ObservableObject {
     private var authStateHandle: AuthStateDidChangeListenerHandle?
     private var cancellables = Set<AnyCancellable>()
     
+    
     // MARK: - Init
     private init() {
         setupAuthStateListener()
@@ -132,24 +133,30 @@ extension AuthenticationService {
                     isSuperAdmin: false  // Normal admin olarak kaydet
                 )
                 
+                // ÇÖZÜM 1: self'i güçlü referans olarak yakala ve direkt kullan
+                guard let strongSelf = self else {
+                    promise(.failure(AuthError.userCreationFailed))
+                    return
+                }
+                
                 FirebaseService.shared.saveAdminUser(adminUser)
                     .sink(
                         receiveCompletion: { completion in
                             if case .failure(let error) = completion {
                                 DispatchQueue.main.async {
-                                    self?.authState = .error("Kullanıcı profili kaydedilemedi")
+                                    strongSelf.authState = .error("Kullanıcı profili kaydedilemedi")
                                 }
                                 promise(.failure(error))
                             }
                         },
                         receiveValue: {
                             DispatchQueue.main.async {
-                                self?.authState = .pendingApproval
+                                strongSelf.authState = .pendingApproval
                             }
                             promise(.success(()))
                         }
                     )
-                    .store(in: &self?.cancellables ?? Set<AnyCancellable>())
+                    .store(in: &strongSelf.cancellables)
             }
         }.eraseToAnyPublisher()
     }
