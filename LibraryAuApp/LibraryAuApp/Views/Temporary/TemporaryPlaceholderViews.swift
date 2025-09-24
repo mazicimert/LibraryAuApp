@@ -27,18 +27,6 @@ struct AdminManagementView: View {
     }
 }
 
-// MARK: - Placeholder LoginView
-// Giriş ekranı için geçici placeholder
-struct LoginView: View {
-    var body: some View {
-        VStack {
-            Text("Login - Geliştiriliyor")
-                .font(.title2)
-            Spacer()
-        }
-        .navigationTitle("Giriş")
-    }
-}
 
 // MARK: - Placeholder BookListView
 // Kitap listesi için geçici placeholder
