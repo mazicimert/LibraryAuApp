@@ -7,3 +7,106 @@
 
 import SwiftUI
 
+
+
+// MARK: - ContentView
+// Ana içerik view - Auth durumuna göre ekranları gösterir
+struct ContentView: View {
+    
+    // MARK: - Environment Objects
+    @EnvironmentObject var authService: AuthenticationService
+    @EnvironmentObject var networkManager: NetworkManager
+    
+    // MARK: - State
+    @State private var isFirstLaunch = true
+    @State private var showSplash = true
+    
+    // MARK: - Body
+    var body: some View {
+        ZStack {
+            currentView
+            
+            // Splash Screen
+            if showSplash {
+                SplashView()
+                    .zIndex(1)
+            }
+        }
+        .onAppear {
+            handleAppLaunch()
+        }
+        .overlay(
+            // Network status göstergesi
+            NetworkStatusBanner()
+        )
+    }
+    
+    
+    @ViewBuilder
+    private var currentView: some View {
+        switch authService.authState {
+        case .idle, .loading:
+            LoadingView()
+            
+        case .signedOut:
+            LoginView()
+            
+        case .pendingApproval:
+            PendingApprovalView()
+            
+        case .signedIn:
+            if authService.isApprovedAdmin {
+                MainTabView()
+            } else {
+                PendingApprovalView()
+            }
+            
+        case .error(let message):
+            ErrorView(message: message) {
+                // Hata durumunda tekrar giriş ekranına yönlendir
+                Task {
+                    authService.authState = .idle
+                }
+            }
+        }
+    }
+    
+    // MARK: - App Launch Handler
+    private func handleAppLaunch() {
+        // Splash screen'i göster
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation(.easeInOut(duration: 0.5)) {
+                showSplash = false
+            }
+        }
+        
+        // İlk kurulum kontrolü
+        checkFirstLaunch()
+    }
+    
+    private func checkFirstLaunch() {
+        let hasLaunchedBefore = UserDefaults.standard.bool(forKey: "hasLaunchedBefore")
+        
+        if !hasLaunchedBefore {
+            isFirstLaunch = true
+            UserDefaults.standard.set(true, forKey: "hasLaunchedBefore")
+            
+            // İlk kurulum işlemlerini başlat
+            performFirstLaunchSetup()
+        }
+    }
+    
+    private func performFirstLaunchSetup() {
+        // JSON dosyasından kitapları yükleme işlemi burada yapılacak
+        // Şimdilik boş bırakıyoruz, gerektiğinde FirebaseService ile yapılabilir
+        print("🚀 İlk kurulum işlemleri başlatıldı")
+    }
+}
+
+
+// MARK: - Preview
+#Preview {
+    ContentView()
+        .environmentObject(AuthenticationService.shared)
+        .environmentObject(NetworkManager.shared)
+}

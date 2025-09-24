@@ -21,7 +21,7 @@ struct SplashView: View {
             LinearGradient(
                 gradient: Gradient(colors: [
                     Color.ankaraUniversityBlue,
-                    Color.ankaraUniversityLightBlue.opacity(0.8)
+                    Color.ankaraUniversityLightBlue
                 ]),
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing

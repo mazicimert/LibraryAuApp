@@ -25,7 +25,10 @@ struct LibraryManagementApp: App {
     // MARK: - Body
     var body: some Scene {
         WindowGroup {
-            
+            ContentView()
+                .environmentObject(authService)
+                .environmentObject(networkManager)
+                .environmentObject(firebaseService)
         }
     }
     
