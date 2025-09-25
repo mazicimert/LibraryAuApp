@@ -75,20 +75,6 @@ struct BorrowedBooksView: View {
 }
 
 
-struct ProfileView: View {
-    var body: some View {
-        NavigationView {
-            VStack {
-                Text("Profil - Geliştiriliyor")
-                    .font(.title2)
-                Spacer()
-            }
-            .navigationTitle("Profil")
-        }
-    }
-}
-
-
 // MARK: - Previews
 #Preview("Admin Management") {
     AdminManagementView()
