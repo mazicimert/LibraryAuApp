@@ -143,17 +143,6 @@ struct ProfileView: View {
 }
 
 
-// MARK: - Date Extension
-extension Date {
-    var turkishDateString: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "tr_TR")
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter.string(from: self)
-    }
-}
-
 // MARK: - Preview
 #Preview {
     ProfileView()
