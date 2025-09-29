@@ -110,7 +110,7 @@ enum NetworkStatus {
 }
 
 // MARK: - LoadingState - Yükleme Durumu
-enum LoadingState {
+enum LoadingState : Equatable {
     case idle
     case loading
     case success

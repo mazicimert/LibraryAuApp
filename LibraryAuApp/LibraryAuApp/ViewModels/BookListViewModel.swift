@@ -1,0 +1,500 @@
+//
+//  BookListViewModel.swift
+//  LibraryAuApp
+//
+//  Created by Mehmet Mert Mazıcı on 25.09.2025.
+//
+
+
+import Foundation
+import Combine
+import SwiftUI
+
+// MARK: - BookListViewModel
+// Kitap listesi ve kitap yönetimi işlemlerini yöneten ViewModel
+@MainActor
+class BookListViewModel: ObservableObject {
+    
+    // MARK: - Published Properties
+    @Published var bookTemplates: [BookTemplate] = []
+    @Published var filteredBooks: [BookTemplate] = []
+    @Published var searchText = ""
+    @Published var selectedCategory = "Tümü"
+    @Published var isLoading = false
+    @Published var loadingState: LoadingState = .idle
+    @Published var showAlert = false
+    @Published var alertMessage = ""
+    @Published var alertTitle = ""
+    
+    // Add book properties
+    @Published var showAddBookSheet = false
+    @Published var newBookTitle = ""
+    @Published var newBookAuthor = ""
+    @Published var newBookISBN = ""
+    @Published var newBookPublisher = ""
+    @Published var newBookEditor = ""
+    @Published var newBookCategory = ""
+    @Published var newBookDescription = ""
+    @Published var isAddingBook = false
+    
+    // MARK: - Private Properties
+    private let firebaseService = FirebaseService.shared
+    private let networkManager = NetworkManager.shared
+    private let authService = AuthenticationService.shared
+    private var cancellables = Set<AnyCancellable>()
+    
+    // MARK: - Computed Properties
+    var categories: [String] {
+        let bookCategories = bookTemplates.compactMap { $0.category }
+            .filter { !$0.isEmpty }
+        let uniqueCategories = Array(Set(bookCategories)).sorted()
+        return ["Tümü"] + uniqueCategories
+    }
+    
+    var canAddBooks: Bool {
+        return authService.hasPermission(.manageBooks) && networkManager.isOnline
+    }
+    
+    var isAddBookFormValid: Bool {
+        return !newBookTitle.trimmed.isEmpty &&
+        !newBookAuthor.trimmed.isEmpty &&
+        !newBookISBN.trimmed.isEmpty &&
+        !newBookPublisher.trimmed.isEmpty &&
+        BarcodeGenerator.isValidBarcode(newBookISBN)
+    }
+    
+    // MARK: - Init
+    init() {
+        setupBindings()
+        loadBooks()
+    }
+    
+    
+    // MARK: - Setup Bindings
+    private func setupBindings() {
+        // Search text değişikliklerini dinle
+        $searchText
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+            .removeDuplicates()
+            .sink { [weak self] _ in
+                self?.filterBooks()
+            }
+            .store(in: &cancellables)
+        
+        // Category değişikliklerini dinle
+        $selectedCategory
+            .sink { [weak self] _ in
+                self?.filterBooks()
+            }
+            .store(in: &cancellables)
+        
+        // Network durumu değişikliklerini dinle
+        networkManager.$isOnline
+            .sink { [weak self] isOnline in
+                if isOnline && self?.bookTemplates.isEmpty == true {
+                    self?.loadBooks()
+                }
+            }
+            .store(in: &cancellables)
+    }
+}
+
+// MARK: - Data Loading
+extension BookListViewModel {
+    
+    /// Kitapları yükle
+    func loadBooks() {
+        guard networkManager.isOnline else {
+            loadingState = .error("İnternet bağlantısı gereklidir")
+            return
+        }
+        
+        isLoading = true
+        loadingState = .loading
+        
+        firebaseService.fetchBookTemplates()
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isLoading = false
+                    
+                    if case .failure(let error) = completion {
+                        self?.loadingState = .error(error.localizedDescription)
+                        self?.showAlert(
+                            title: "Yükleme Hatası",
+                            message: "Kitaplar yüklenirken hata oluştu: \(error.localizedDescription)"
+                        )
+                    }
+                },
+                receiveValue: { [weak self] books in
+                    self?.bookTemplates = books
+                    self?.filterBooks()
+                    self?.loadingState = .success
+                    
+                    print("✅ \(books.count) kitap başarıyla yüklendi")
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    
+    /// Kitapları yenile
+    func refreshBooks() {
+        loadBooks()
+    }
+}
+
+
+// MARK: - Filtering & Search
+extension BookListViewModel {
+    
+    /// Kitapları filtrele
+    private func filterBooks() {
+        var filtered = bookTemplates
+        
+        // Kategori filtresi
+        if selectedCategory != "Tümü" {
+            filtered = filtered.filter { $0.category == selectedCategory }
+        }
+        
+        // Arama filtresi
+        if !searchText.trimmed.isEmpty {
+            let searchTerm = searchText.searchNormalized
+            filtered = filtered.filter { book in
+                book.title.searchNormalized.contains(searchTerm) ||
+                book.author.searchNormalized.contains(searchTerm) ||
+                book.isbn.searchNormalized.contains(searchTerm) ||
+                book.publisher.searchNormalized.contains(searchTerm)
+            }
+        }
+        
+        filteredBooks = filtered.sorted { $0.title < $1.title }
+    }
+    
+    /// Arama metnini temizle
+    func clearSearch() {
+        searchText = ""
+    }
+    
+    /// Kategori filtresi temizle
+    func clearCategoryFilter() {
+        selectedCategory = "Tümü"
+    }
+}
+
+
+// MARK: - Book Management
+extension BookListViewModel {
+    
+    /// Yeni kitap ekle
+    func addNewBook() {
+        guard networkManager.isOnline else {
+            showAlert(title: "Bağlantı Hatası", message: "Kitap eklemek için internet bağlantısı gereklidir")
+            return
+        }
+        
+        guard authService.hasPermission(.manageBooks) else {
+            showAlert(title: "Yetki Hatası", message: "Kitap ekleme yetkiniz yok")
+            return
+        }
+        
+        guard isAddBookFormValid else {
+            showAlert(title: "Form Hatası", message: "Lütfen tüm zorunlu alanları doldurun")
+            return
+        }
+        
+        isAddingBook = true
+        
+        let newBook = BookTemplate(
+            title: newBookTitle.trimmed,
+            author: newBookAuthor.trimmed,
+            isbn: newBookISBN.trimmed,
+            publisher: newBookPublisher.trimmed,
+            editor: newBookEditor.trimmed,
+            category: newBookCategory.trimmed,
+            description: newBookDescription.trimmed
+        )
+        
+        firebaseService.addBookTemplate(newBook)
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isAddingBook = false
+                    
+                    if case .failure(let error) = completion {
+                        self?.showAlert(
+                            title: "Ekleme Hatası",
+                            message: "Kitap eklenirken hata oluştu: \(error.localizedDescription)"
+                        )
+                    }
+                },
+                receiveValue: { [weak self] bookId in
+                    // Başarılı ekleme
+                    self?.clearAddBookForm()
+                    self?.showAddBookSheet = false
+                    self?.loadBooks() // Listeyi yenile
+                    
+                    self?.showAlert(
+                        title: "Başarılı",
+                        message: "Kitap başarıyla eklendi"
+                    )
+                    
+                    print("✅ Yeni kitap eklendi: \(bookId)")
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    /// Kitap sil
+    func deleteBook(_ book: BookTemplate) {
+        guard networkManager.isOnline else {
+            showAlert(title: "Bağlantı Hatası", message: "Silme işlemi için internet bağlantısı gereklidir")
+            return
+        }
+        
+        guard authService.hasPermission(.manageBooks) else {
+            showAlert(title: "Yetki Hatası", message: "Kitap silme yetkiniz yok")
+            return
+        }
+        
+        guard let bookId = book.id else {
+            showAlert(title: "Hata", message: "Kitap ID'si bulunamadı")
+            return
+        }
+        
+        // Önce kitabın kopyalarını kontrol et
+        checkBookCopiesBeforeDelete(bookId: bookId, bookTitle: book.title)
+    }
+    
+    /// Kitap kopyalarını kontrol et (silme öncesi)
+    private func checkBookCopiesBeforeDelete(bookId: String, bookTitle: String) {
+        firebaseService.fetchBookCopies(for: bookId)
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    if case .failure(let error) = completion {
+                        self?.showAlert(
+                            title: "Kontrol Hatası",
+                            message: "Kopya kontrolü yapılamadı: \(error.localizedDescription)"
+                        )
+                    }
+                },
+                receiveValue: { [weak self] copies in
+                    if copies.isEmpty {
+                        // Kopya yok, güvenle silebiliriz
+                        self?.confirmDeleteBook(bookId: bookId, bookTitle: bookTitle)
+                    } else {
+                        // Kopyalar var, silemeyiz
+                        self?.showAlert(
+                            title: "Silme Engellendi",
+                            message: "Bu kitabın \(copies.count) adet fiziksel kopyası bulunmaktadır. Önce tüm kopyaları silmelisiniz."
+                        )
+                    }
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    /// Kitap silme onayı
+    private func confirmDeleteBook(bookId: String, bookTitle: String) {
+        // Alert ile onay al
+        alertTitle = "Kitap Sil"
+        alertMessage = "'\(bookTitle)' kitabını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+        showAlert = true
+        
+        // Onay verildikten sonra gerçek silme işlemi yapılacak
+        // Bu kısım Alert'in completion handler'ında handle edilebilir
+    }
+    
+    /// Kitap silme işlemini gerçekleştir
+    func performDeleteBook(bookId: String) {
+        firebaseService.deleteBookTemplate(id: bookId)
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    if case .failure(let error) = completion {
+                        self?.showAlert(
+                            title: "Silme Hatası",
+                            message: "Kitap silinirken hata oluştu: \(error.localizedDescription)"
+                        )
+                    }
+                },
+                receiveValue: { [weak self] _ in
+                    // Başarılı silme
+                    self?.loadBooks() // Listeyi yenile
+                    self?.showAlert(
+                        title: "Başarılı",
+                        message: "Kitap başarıyla silindi"
+                    )
+                    
+                    print("✅ Kitap silindi: \(bookId)")
+                }
+            )
+            .store(in: &cancellables)
+    }
+}
+
+
+// MARK: - Form Management
+extension BookListViewModel {
+    
+    /// Yeni kitap formunu aç
+    func openAddBookForm() {
+        clearAddBookForm()
+        showAddBookSheet = true
+    }
+    
+    /// Yeni kitap formunu temizle
+    func clearAddBookForm() {
+        newBookTitle = ""
+        newBookAuthor = ""
+        newBookISBN = ""
+        newBookPublisher = ""
+        newBookEditor = ""
+        newBookCategory = ""
+        newBookDescription = ""
+    }
+    
+    /// Form validasyon hatalarını al
+    var addBookFormErrors: [String] {
+        var errors: [String] = []
+        
+        if newBookTitle.trimmed.isEmpty {
+            errors.append("Kitap adı boş olamaz")
+        }
+        
+        if newBookAuthor.trimmed.isEmpty {
+            errors.append("Yazar adı boş olamaz")
+        }
+        
+        if newBookISBN.trimmed.isEmpty {
+            errors.append("ISBN numarası boş olamaz")
+        } else if !BarcodeGenerator.isValidBarcode(newBookISBN) {
+            errors.append("Geçersiz ISBN formatı")
+        }
+        
+        if newBookPublisher.trimmed.isEmpty {
+            errors.append("Yayınevi boş olamaz")
+        }
+        
+        return errors
+    }
+}
+
+
+// MARK: - Barcode Search
+extension BookListViewModel {
+    
+    /// Barkod ile kitap ara
+    func searchByBarcode(_ barcode: String) {
+        guard networkManager.isOnline else {
+            showAlert(title: "Bağlantı Hatası", message: "Barkod arama için internet bağlantısı gereklidir")
+            return
+        }
+        
+        isLoading = true
+        
+        firebaseService.findBookCopy(by: barcode)
+            .flatMap { [weak self] bookCopy -> AnyPublisher<BookTemplate?, Error> in
+                guard let self = self, let bookCopy = bookCopy else {
+                    return Just(nil).setFailureType(to: Error.self).eraseToAnyPublisher()
+                }
+                
+                // BookCopy bulundu, şimdi BookTemplate'i bul
+                return self.firebaseService.fetchBookTemplates()
+                    .map { templates in
+                        templates.first { $0.id == bookCopy.bookTemplateId }
+                    }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isLoading = false
+                    
+                    if case .failure(let error) = completion {
+                        self?.showAlert(
+                            title: "Arama Hatası",
+                            message: "Barkod arama sırasında hata oluştu: \(error.localizedDescription)"
+                        )
+                    }
+                },
+                receiveValue: { [weak self] bookTemplate in
+                    if let book = bookTemplate {
+                        // Kitap bulundu, search text'e kitap adını yaz
+                        self?.searchText = book.title
+                        self?.filterBooks()
+                        
+                        self?.showAlert(
+                            title: "Kitap Bulundu",
+                            message: "'\(book.title)' kitabı listelendi"
+                        )
+                    } else {
+                        self?.showAlert(
+                            title: "Kitap Bulunamadı",
+                            message: "Bu barkoda sahip kitap bulunamadı"
+                        )
+                    }
+                }
+            )
+            .store(in: &cancellables)
+    }
+}
+
+
+// MARK: - Helper Methods
+extension BookListViewModel {
+    
+    /// Alert göster
+    private func showAlert(title: String, message: String) {
+        alertTitle = title
+        alertMessage = message
+        showAlert = true
+        
+        // Haptic feedback
+        let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
+        impactFeedback.impactOccurred()
+    }
+    
+    /// Loading durumunu kontrol et
+    var showLoadingIndicator: Bool {
+        return isLoading || loadingState.isLoading
+    }
+    
+    /// Empty state göster mi?
+    var showEmptyState: Bool {
+        return !isLoading && filteredBooks.isEmpty && loadingState != .loading
+    }
+    
+    /// Empty state mesajı
+    var emptyStateMessage: String {
+        if !searchText.isEmpty || selectedCategory != "Tümü" {
+            return "Arama kriterlerinize uygun kitap bulunamadı"
+        } else if bookTemplates.isEmpty {
+            return "Henüz kitap eklenmemiş"
+        } else {
+            return "Kitap bulunamadı"
+        }
+    }
+}
+
+// MARK: - Demo/Development Methods
+#if DEBUG
+extension BookListViewModel {
+    
+    /// Demo verisi yükle
+    func loadDemoData() {
+        // Demo kitapları oluştur
+        let demoBooks = [
+            BookTemplate(title: "Swift Programlama", author: "Test Yazar", isbn: "123456789", publisher: "Test Yayınevi"),
+            BookTemplate(title: "iOS Geliştirme", author: "Demo Author", isbn: "987654321", publisher: "Demo Publisher")
+        ]
+        
+        self.bookTemplates = demoBooks
+        self.filterBooks()
+        self.loadingState = .success
+    }
+}
+#endif
+
+
