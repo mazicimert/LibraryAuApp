@@ -105,10 +105,12 @@ extension BookListViewModel {
     /// Kitapları yükle
     func loadBooks() {
         guard networkManager.isOnline else {
+            print("❌ İnternet bağlantısı yok")
             loadingState = .error("İnternet bağlantısı gereklidir")
             return
         }
         
+        print("📚 Kitaplar yükleniyor...")
         isLoading = true
         loadingState = .loading
         
@@ -119,6 +121,7 @@ extension BookListViewModel {
                     self?.isLoading = false
                     
                     if case .failure(let error) = completion {
+                        print("❌ Yükleme hatası: \(error.localizedDescription)")
                         self?.loadingState = .error(error.localizedDescription)
                         self?.showAlert(
                             title: "Yükleme Hatası",

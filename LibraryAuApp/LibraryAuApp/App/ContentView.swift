@@ -97,9 +97,9 @@ struct ContentView: View {
     }
     
     private func performFirstLaunchSetup() {
-        // JSON dosyasından kitapları yükleme işlemi burada yapılacak
-        // Şimdilik boş bırakıyoruz, gerektiğinde FirebaseService ile yapılabilir
         print("🚀 İlk kurulum işlemleri başlatıldı")
+        // Gerçek veri yükleme MainTabView'da yapılacak
+        // Bu fonksiyon sadece log için kalabilir
     }
 }
 

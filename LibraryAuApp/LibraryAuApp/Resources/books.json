@@ -1,0 +1,122 @@
+[
+  {
+    "BAŞLIK": "Uygulamalı Siber Güvenlik ve Hacking",
+    "YAZAR": "Mustafa Altınkaynak",
+    "ISBN NUMARASI": "978-605-9129-68-8",
+    "YAYINEVİ": "Abaküs",
+    "EDİTÖR": "",
+    "CATEGORY": "Teknoloji",
+    "DESCRIPTION": "Siber güvenlik alanında kapsamlı bilgiler ve uygulamalı örnekler içeren rehber kitap",
+    "COPY_COUNT": 3
+  },
+  {
+    "BAŞLIK": "Blockchain Teknolojisi Şirketleri",
+    "YAZAR": "Elanur Altıntop",
+    "ISBN NUMARASI": "978-625-7407-02-1",
+    "YAYINEVİ": "Abaküs",
+    "EDİTÖR": "",
+    "CATEGORY": "Teknoloji",
+    "DESCRIPTION": "Blockchain teknolojisi ve kripto para dünyasına dair detaylı bilgiler",
+    "COPY_COUNT": 1
+  },
+  {
+    "BAŞLIK": "Yazılım Geliştirme Süreçleri",
+    "YAZAR": "Ali Koç",
+    "ISBN NUMARASI": "978-555-1234-56-7",
+    "YAYINEVİ": "Kodlama Yayınları",
+    "EDİTÖR": "Ayşe Demir",
+    "CATEGORY": "Yazılım",
+    "DESCRIPTION": "Modern yazılım geliştirme metodolojileri ve en iyi uygulamalar",
+    "COPY_COUNT": 2
+  },
+  {
+    "BAŞLIK": "Yapay Zeka ve Makine Öğrenmesi",
+    "YAZAR": "Mehmet Özkan",
+    "ISBN NUMARASI": "978-444-9876-54-3",
+    "YAYINEVİ": "Teknik Kitaplar",
+    "EDİTÖR": "Fatma Şahin",
+    "CATEGORY": "Yapay Zeka",
+    "DESCRIPTION": "AI ve ML konularında temel bilgiler ve Python uygulamaları",
+    "COPY_COUNT": 4
+  },
+  {
+    "BAŞLIK": "Mobil Uygulama Geliştirme",
+    "YAZAR": "Zehra Kaya",
+    "ISBN NUMARASI": "978-333-5555-77-8",
+    "YAYINEVİ": "Mobil Yayıncılık",
+    "EDİTÖR": "",
+    "CATEGORY": "Mobil",
+    "DESCRIPTION": "iOS ve Android platformları için uygulama geliştirme rehberi",
+    "COPY_COUNT": 2
+  },
+  {
+    "BAŞLIK": "Veri Bilimi ve Analitik",
+    "YAZAR": "Dr. Ahmet Yılmaz",
+    "ISBN NUMARASI": "978-666-7777-88-9",
+    "YAYINEVİ": "Bilim Yayınları",
+    "EDİTÖR": "Prof. Dr. Elif Demir",
+    "CATEGORY": "Veri Bilimi",
+    "DESCRIPTION": "Büyük veri analizi ve veri bilimi uygulamalarına kapsamlı giriş",
+    "COPY_COUNT": 3
+  },
+  {
+    "BAŞLIK": "Cloud Computing ve AWS",
+    "YAZAR": "Murat Çelik",
+    "ISBN NUMARASI": "978-111-2222-33-4",
+    "YAYINEVİ": "Bulut Teknolojileri",
+    "EDİTÖR": "",
+    "CATEGORY": "Cloud",
+    "DESCRIPTION": "Amazon Web Services ve bulut bilişim fundamentalleri",
+    "COPY_COUNT": 1
+  },
+  {
+    "BAŞLIK": "DevOps ve Continuous Integration",
+    "YAZAR": "Selin Akar",
+    "ISBN NUMARASI": "978-999-8888-77-6",
+    "YAYINEVİ": "DevOps Yayınları",
+    "EDİTÖR": "Kemal Arslan",
+    "CATEGORY": "DevOps",
+    "DESCRIPTION": "Modern yazılım geliştirme süreçlerinde DevOps uygulamaları",
+    "COPY_COUNT": 2
+  },
+  {
+    "BAŞLIK": "Network Güvenliği",
+    "YAZAR": "Emre Kılıç",
+    "ISBN NUMARASI": "978-777-6666-55-4",
+    "YAYINEVİ": "Güvenlik Yayınları",
+    "EDİTÖR": "",
+    "CATEGORY": "Güvenlik",
+    "DESCRIPTION": "Ağ güvenliği protokolleri ve saldırı tespit sistemleri",
+    "COPY_COUNT": 3
+  },
+  {
+    "BAŞLIK": "UI/UX Tasarım Prensipleri",
+    "YAZAR": "Deniz Erkan",
+    "ISBN NUMARASI": "978-222-3333-44-5",
+    "YAYINEVİ": "Tasarım Akademisi",
+    "EDİTÖR": "Caner Özdemir",
+    "CATEGORY": "Tasarım",
+    "DESCRIPTION": "Kullanıcı deneyimi ve arayüz tasarımında en iyi uygulamalar",
+    "COPY_COUNT": 2
+  },
+  {
+    "BAŞLIK": "Python Programming",
+    "YAZAR": "Burcu Yıldız",
+    "ISBN NUMARASI": "978-123-4567-89-0",
+    "YAYINEVİ": "Kod Yayınları",
+    "EDİTÖR": "",
+    "CATEGORY": "Programlama",
+    "DESCRIPTION": "Python programlama dili ile algoritma geliştirme ve uygulama örnekleri",
+    "COPY_COUNT": 5
+  },
+  {
+    "BAŞLIK": "Database Management Systems",
+    "YAZAR": "Hakan Öztürk",
+    "ISBN NUMARASI": "978-987-6543-21-0",
+    "YAYINEVİ": "Veritabanı Yayınları",
+    "EDİTÖR": "Gül Akın",
+    "CATEGORY": "Veritabanı",
+    "DESCRIPTION": "İlişkisel veritabanları, SQL ve NoSQL sistemleri üzerine kapsamlı rehber",
+    "COPY_COUNT": 4
+  }
+]

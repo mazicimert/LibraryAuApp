@@ -7,12 +7,15 @@
 
 
 import SwiftUI
+import Combine
 
 // MARK: - MainTabView
 // Ana sekme görünümü (giriş yapan kullanıcılar için)
 struct MainTabView: View {
     @EnvironmentObject var authService: AuthenticationService
     @EnvironmentObject var networkManager: NetworkManager
+    
+    @State private var cancellables = Set<AnyCancellable>()
     
     var body: some View {
         TabView {
@@ -52,11 +55,75 @@ struct MainTabView: View {
                     Image(systemName: "person.circle")
                     Text("Profil")
                 }
-
+            
             
         }
         .accentColor(.blue)
+        .onAppear {
+            checkAndLoadInitialData()
+        }
     }
+    
+    // MARK: - Initial Data Loading
+    private func checkAndLoadInitialData() {
+        let hasLoadedData = UserDefaults.standard.bool(forKey: "hasLoadedInitialData")
+        
+        guard !hasLoadedData, networkManager.isOnline else {
+            print("📊 Veri yükleme atlandı - hasLoadedData: \(hasLoadedData), online: \(networkManager.isOnline)")
+            return
+        }
+        
+        print("🔍 Firebase'de kitap kontrolü yapılıyor...")
+        
+        FirebaseService.shared.fetchBookTemplates()
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { completion in
+                    if case .failure(let error) = completion {
+                        print("❌ Kitap kontrolü hatası: \(error.localizedDescription)")
+                    }
+                },
+                receiveValue: { books in
+                    if books.isEmpty {
+                        print("📚 Database boş, JSON'dan kitaplar yükleniyor...")
+                        loadBooksFromJSON()
+                    } else {
+                        print("✅ Database'de \(books.count) kitap mevcut")
+                        UserDefaults.standard.set(true, forKey: "hasLoadedInitialData")
+                    }
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    private func loadBooksFromJSON() {
+        FirebaseService.shared.loadBooksFromJSON()
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { completion in
+                    if case .failure(let error) = completion {
+                        print("❌ JSON yükleme hatası: \(error.localizedDescription)")
+                    }
+                },
+                receiveValue: { _ in
+                    print("✅ Kitaplar JSON'dan başarıyla yüklendi")
+                    UserDefaults.standard.set(true, forKey: "hasLoadedInitialData")
+                    
+                    // İlk kurulum ayarlarını güncelle
+                    FirebaseService.shared.completeFirstLaunchSetup()
+                        .sink(
+                            receiveCompletion: { _ in },
+                            receiveValue: { _ in
+                                print("✅ İlk kurulum tamamlandı")
+                            }
+                        )
+                        .store(in: &cancellables)
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    
 }
 
 // MARK: - Preview
