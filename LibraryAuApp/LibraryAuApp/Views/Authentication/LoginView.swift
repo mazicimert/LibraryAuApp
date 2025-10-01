@@ -63,8 +63,8 @@ struct LoginView: View {
     private var backgroundGradient: some View {
         LinearGradient(
             gradient: Gradient(colors: [
-                Color.blue.opacity(0.1),
-                Color.purple.opacity(0.1)
+                Color.ankaraBlue.opacity(0.3),
+                Color.ankaraGold.opacity(0.25)
             ]),
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -77,7 +77,7 @@ struct LoginView: View {
             // Logo
             Image(systemName: "books.vertical.fill")
                 .font(.system(size: 60))
-                .foregroundColor(.blue)
+                .foregroundColor(.ankaraBlue)
             
             // Başlık
             VStack(spacing: 8) {
@@ -88,12 +88,12 @@ struct LoginView: View {
                 Text("Yönetim Sistemi")
                     .font(.title2)
                     .fontWeight(.medium)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.ankaraLightBlue)
             }
             
             Text("Admin ve Süper Admin Girişi")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.ankaraLightBlue)
                 .padding(.top, 8)
         }
     }
@@ -190,7 +190,7 @@ struct LoginView: View {
             Button(action: { showForgotPassword = true }) {
                 Text("Şifremi Unuttum")
                     .font(.subheadline)
-                    .foregroundColor(.blue)
+                    .foregroundColor(.ankaraBlue)
             }
             .disabled(!networkManager.isOnline)
             
@@ -201,10 +201,10 @@ struct LoginView: View {
                     Text("Giriş için internet bağlantısı gereklidir")
                 }
                 .font(.caption)
-                .foregroundColor(.orange)
+                .foregroundColor(.ankaraWarning)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(Color.orange.opacity(0.1))
+                .background(Color.ankaraWarning.opacity(0.1))
                 .cornerRadius(8)
             }
         }
@@ -217,7 +217,7 @@ struct LoginView: View {
             
             Text("Hesabınız yok mu?")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.ankaraLightBlue)
             
             Button(action: { showRegister = true }) {
                 HStack {
@@ -225,14 +225,14 @@ struct LoginView: View {
                     Text("Yeni Hesap Oluştur")
                 }
                 .font(.headline)
-                .foregroundColor(.blue)
+                .foregroundColor(.ankaraBlue)
                 .padding(.horizontal, 32)
                 .padding(.vertical, 12)
-                .background(Color.blue.opacity(0.1))
+                .background(Color.ankaraBlue.opacity(0.1))
                 .cornerRadius(10)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.blue, lineWidth: 1)
+                        .stroke(Color.ankaraBlue, lineWidth: 1)
                 )
             }
             .disabled(!networkManager.isOnline)

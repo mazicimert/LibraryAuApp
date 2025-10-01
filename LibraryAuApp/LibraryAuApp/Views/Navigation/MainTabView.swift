@@ -58,7 +58,7 @@ struct MainTabView: View {
             
             
         }
-        .accentColor(.blue)
+        .accentColor(.ankaraBlue)
         .onAppear {
             checkAndLoadInitialData()
         }

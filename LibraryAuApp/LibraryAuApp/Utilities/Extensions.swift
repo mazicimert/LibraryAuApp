@@ -105,6 +105,49 @@ extension Date {
     }
 }
 
+// MARK: - Color Extensions
+extension Color {
+    // Ankara Üniversitesi Ana Renkleri
+    static let ankaraBlue = Color(red: 0.0, green: 0.22, blue: 0.51) // #003882
+    static let ankaraLightBlue = Color(red: 0.20, green: 0.47, blue: 0.80) // #3378CC
+    static let ankaraGold = Color(red: 0.80, green: 0.62, blue: 0.11) // #CC9E1C
+    
+    // Yardımcı Renkler
+    static let ankaraSuccess = Color(red: 0.0, green: 0.65, blue: 0.31) // #00A64F
+    static let ankaraWarning = Color(red: 0.95, green: 0.61, blue: 0.07) // #F29C12
+    static let ankaraDanger = Color(red: 0.85, green: 0.20, blue: 0.20) // #D93333
+    
+    // Arka Plan Renkleri
+    static let ankaraBackground = Color(red: 0.98, green: 0.98, blue: 0.99) // #FAFBFC
+    static let ankaraCardBackground = Color.white
+    static let ankaraSectionBackground = Color(red: 0.95, green: 0.96, blue: 0.97) // #F2F4F7
+    
+    
+    // MARK: - Durum Renkleri
+    static func statusColor(for status: String) -> Color {
+        switch status.lowercased() {
+        case "müsait", "available", "active":
+            return ankaraSuccess
+        case "ödünçte", "borrowed":
+            return ankaraDanger
+        case "gecikmiş", "overdue":
+            return ankaraDanger
+        case "beklemede", "pending":
+            return ankaraWarning
+        default:
+            return Color.gray
+        }
+    }
+}
+
+// MARK: - UIColor Extensions (UIKit için)
+extension UIColor {
+    static let ankaraBlue = UIColor(red: 0.0, green: 0.22, blue: 0.51, alpha: 1.0)
+    static let ankaraLightBlue = UIColor(red: 0.20, green: 0.47, blue: 0.80, alpha: 1.0)
+    static let ankaraGold = UIColor(red: 0.80, green: 0.62, blue: 0.11, alpha: 1.0)
+}
+
+
 // MARK: - View Extensions
 extension View {
     

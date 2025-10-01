@@ -91,7 +91,7 @@ struct BookListView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color(.systemGray6))
+                .background(Color.ankaraSectionBackground)
                 .cornerRadius(10)
                 
                 if !viewModel.searchText.isEmpty {
@@ -136,7 +136,7 @@ struct BookListView: View {
                     Text("Çevrimdışı")
                 }
                 .font(.caption)
-                .foregroundColor(.orange)
+                .foregroundColor(.ankaraWarning)
             }
         }
         .padding(.horizontal)
@@ -184,6 +184,7 @@ struct BookListView: View {
             }) {
                 Image(systemName: "barcode.viewfinder")
                     .font(.title3)
+                    .foregroundStyle(Color.ankaraBlue)
             }
             .disabled(!networkManager.isOnline)
             
@@ -192,6 +193,7 @@ struct BookListView: View {
                 Button(action: viewModel.openAddBookForm) {
                     Image(systemName: "plus")
                         .font(.title3)
+                        .foregroundStyle(Color.ankaraBlue)
                 }
             }
         }
@@ -212,9 +214,9 @@ struct BookRowView: View {
             VStack {
                 Image(systemName: "book.fill")
                     .font(.title2)
-                    .foregroundColor(.blue)
+                    .foregroundColor(.ankaraBlue)
                     .frame(width: 40, height: 40)
-                    .background(Color.blue.opacity(0.1))
+                    .background(Color.ankaraBlue.opacity(0.2))
                     .cornerRadius(8)
                 
                 Spacer()
@@ -239,9 +241,9 @@ struct BookRowView: View {
                         .font(.caption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(Color.blue.opacity(0.1))
+                        .background(Color.ankaraBlue.opacity(0.1))
                         .cornerRadius(4)
-                        .foregroundColor(.blue)
+                        .foregroundColor(.ankaraBlue)
                 }
             }
             
@@ -252,14 +254,14 @@ struct BookRowView: View {
                 Button(action: onTap) {
                     Image(systemName: "info.circle")
                         .font(.title3)
-                        .foregroundColor(.blue)
+                        .foregroundColor(.ankaraGold)
                 }
                 
                 if canDelete {
                     Button(action: onDelete) {
                         Image(systemName: "trash")
                             .font(.title3)
-                            .foregroundColor(.red)
+                            .foregroundColor(.ankaraDanger)
                     }
                     .padding(.top, 8)
                 }
@@ -284,7 +286,7 @@ struct CategoryFilterChip: View {
                 .font(.caption)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(isSelected ? Color.blue : Color.gray.opacity(0.2))
+                .background(isSelected ? Color.ankaraBlue : Color.gray.opacity(0.2))
                 .foregroundColor(isSelected ? .white : .primary)
                 .cornerRadius(16)
         }
@@ -344,80 +346,6 @@ struct AddBookView: View {
     }
 }
 
-// MARK: - BookDetailView
-// Kitap detay ekranı (placeholder)
-struct BookDetailView: View {
-    let bookTemplate: BookTemplate
-    @Environment(\.dismiss) var dismiss
-    
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    // Kitap genel bilgileri
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(bookTemplate.title)
-                            .font(.largeTitle)
-                            .fontWeight(.bold)
-                        
-                        Text("Yazar: \(bookTemplate.author)")
-                            .font(.title3)
-                            .foregroundColor(.secondary)
-                        
-                        Text("Yayınevi: \(bookTemplate.publisher)")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        
-                        if !bookTemplate.isbn.isEmpty {
-                            Text("ISBN: \(bookTemplate.isbn)")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    
-                    Divider()
-                    
-                    // Açıklama
-                    if !bookTemplate.description.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Açıklama")
-                                .font(.headline)
-                            
-                            Text(bookTemplate.description)
-                                .font(.body)
-                        }
-                        
-                        Divider()
-                    }
-                    
-                    // Fiziksel kopyalar bölümü
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Fiziksel Kopyalar")
-                            .font(.headline)
-                        
-                        Text("Bu kitabın kopyaları burada listelenecek...")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                            .italic()
-                    }
-                    
-                    Spacer()
-                }
-                .padding()
-            }
-            .navigationTitle("Kitap Detayı")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Kapat") {
-                        dismiss()
-                    }
-                }
-            }
-        }
-    }
-}
-
 // MARK: - BarcodeScannerSheet
 // Barkod tarama ekranı (placeholder)
 struct BarcodeScannerSheet: View {
@@ -429,7 +357,7 @@ struct BarcodeScannerSheet: View {
             VStack(spacing: 24) {
                 Image(systemName: "barcode.viewfinder")
                     .font(.system(size: 80))
-                    .foregroundColor(.blue)
+                    .foregroundColor(.ankaraBlue)
                 
                 Text("Barkod Tarayıcı")
                     .font(.title2)

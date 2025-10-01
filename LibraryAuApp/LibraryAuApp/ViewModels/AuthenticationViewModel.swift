@@ -410,7 +410,7 @@ extension AuthenticationViewModel {
         if !networkManager.isOnline {
             return Color.gray.opacity(0.6)
         } else if isLoginFormValid && !isLoginLoading {
-            return Color.blue
+            return Color.ankaraBlue
         } else {
             return Color.gray.opacity(0.6)
         }
@@ -421,7 +421,7 @@ extension AuthenticationViewModel {
         if !networkManager.isOnline {
             return Color.gray.opacity(0.6)
         } else if isRegisterFormValid && !isRegisterLoading {
-            return Color.blue
+            return Color.ankaraBlue
         } else {
             return Color.gray.opacity(0.6)
         }

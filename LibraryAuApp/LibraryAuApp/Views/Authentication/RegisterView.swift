@@ -75,7 +75,7 @@ struct RegisterView: View {
         VStack(spacing: 12) {
             Image(systemName: "person.badge.plus.fill")
                 .font(.system(size: 50))
-                .foregroundColor(.blue)
+                .foregroundColor(.ankaraBlue)
             
             Text("Admin Hesabı Oluştur")
                 .font(.title2)
@@ -83,7 +83,7 @@ struct RegisterView: View {
             
             Text("Bilgilerinizi girin ve süper admin onayını bekleyin")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundColor(.ankaraLightBlue)
                 .multilineTextAlignment(.center)
         }
     }
@@ -133,30 +133,30 @@ struct RegisterView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.red)
+                    .foregroundColor(.ankaraDanger)
                 Text("Lütfen aşağıdaki hataları düzeltin:")
                     .font(.headline)
-                    .foregroundColor(.red)
+                    .foregroundColor(.ankaraDanger)
             }
             
             ForEach(viewModel.registerValidationErrors, id: \.self) { error in
                 HStack(alignment: .top) {
                     Text("•")
-                        .foregroundColor(.red)
+                        .foregroundColor(.ankaraDanger)
                     Text(error)
                         .font(.subheadline)
-                        .foregroundColor(.red)
+                        .foregroundColor(.ankaraDanger)
                     Spacer()
                 }
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Color.red.opacity(0.1))
+        .background(Color.ankaraDanger.opacity(0.1))
         .cornerRadius(10)
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.red.opacity(0.3), lineWidth: 1)
+                .stroke(Color.ankaraDanger.opacity(0.3), lineWidth: 1)
         )
     }
     
@@ -192,10 +192,10 @@ struct RegisterView: View {
                     Text("Kayıt için internet bağlantısı gereklidir")
                 }
                 .font(.caption)
-                .foregroundColor(.orange)
+                .foregroundColor(.ankaraWarning)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .background(Color.orange.opacity(0.1))
+                .background(Color.ankaraWarning.opacity(0.1))
                 .cornerRadius(8)
             }
         }
@@ -209,10 +209,10 @@ struct RegisterView: View {
             VStack(spacing: 8) {
                 HStack {
                     Image(systemName: "info.circle.fill")
-                        .foregroundColor(.blue)
+                        .foregroundColor(.ankaraBlue)
                     Text("Önemli Bilgi")
                         .font(.headline)
-                        .foregroundColor(.blue)
+                        .foregroundColor(.ankaraBlue)
                 }
                 
                 Text("Hesabınız oluşturulduktan sonra süper admin tarafından onaylanması gerekir. Onay sürecini takip etmek için e-posta adresinizi kontrol edin.")
@@ -222,7 +222,7 @@ struct RegisterView: View {
                     .padding(.horizontal, 16)
             }
             .padding(.vertical, 12)
-            .background(Color.blue.opacity(0.05))
+            .background(Color.ankaraBlue.opacity(0.05))
             .cornerRadius(10)
         }
     }
@@ -328,7 +328,7 @@ struct ForgotPasswordView: View {
                 VStack(spacing: 16) {
                     Image(systemName: "key.fill")
                         .font(.system(size: 50))
-                        .foregroundColor(.blue)
+                        .foregroundColor(.ankaraBlue)
                     
                     Text("Şifre Sıfırlama")
                         .font(.title2)
@@ -336,7 +336,7 @@ struct ForgotPasswordView: View {
                     
                     Text("E-posta adresinizi girin. Size şifre sıfırlama bağlantısı göndereceğiz.")
                         .font(.subheadline)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.ankaraLightBlue)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                 }
@@ -369,7 +369,7 @@ struct ForgotPasswordView: View {
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(email.isEmpty ? Color.gray.opacity(0.6) : Color.blue)
+                    .background(email.isEmpty ? Color.gray.opacity(0.6) : Color.ankaraBlue)
                     .cornerRadius(12)
                     .disabled(email.isEmpty || isLoading || !networkManager.isOnline)
                 }
@@ -382,10 +382,10 @@ struct ForgotPasswordView: View {
                         Text("Şifre sıfırlama için internet bağlantısı gereklidir")
                     }
                     .font(.caption)
-                    .foregroundColor(.orange)
+                    .foregroundColor(.ankaraWarning)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
-                    .background(Color.orange.opacity(0.1))
+                    .background(Color.ankaraWarning.opacity(0.1))
                     .cornerRadius(8)
                 }
                 
