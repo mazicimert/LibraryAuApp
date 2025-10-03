@@ -21,6 +21,9 @@ struct BookListView: View {
     var body: some View {
         NavigationView {
             ZStack {
+                Color.ankaraBlue.opacity(0.2)
+                    .ignoresSafeArea()
+                
                 // Ana içerik
                 VStack(spacing: 0) {
                     // Arama ve filtre bölümü
@@ -60,9 +63,6 @@ struct BookListView: View {
                 BarcodeScannerSheet { barcode in
                     viewModel.searchByBarcode(barcode)
                 }
-            }
-            .sheet(item: $selectedBookForDetail) { book in
-                BookDetailView(bookTemplate: book)
             }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
                 Button("Tamam", role: .cancel) { }
@@ -184,7 +184,7 @@ struct BookListView: View {
             }) {
                 Image(systemName: "barcode.viewfinder")
                     .font(.title3)
-                    .foregroundStyle(Color.ankaraBlue)
+                    .foregroundStyle(Color.ankaraLightBlue)
             }
             .disabled(!networkManager.isOnline)
             
@@ -193,7 +193,7 @@ struct BookListView: View {
                 Button(action: viewModel.openAddBookForm) {
                     Image(systemName: "plus")
                         .font(.title3)
-                        .foregroundStyle(Color.ankaraBlue)
+                        .foregroundStyle(Color.ankaraLightBlue)
                 }
             }
         }
@@ -209,6 +209,7 @@ struct BookRowView: View {
     let canDelete: Bool
     
     var body: some View {
+        
         HStack {
             // Kitap ikonu
             VStack {
@@ -241,9 +242,9 @@ struct BookRowView: View {
                         .font(.caption)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 2)
-                        .background(Color.ankaraBlue.opacity(0.1))
+                        .background(Color.ankaraLightBlue.opacity(0.1))
                         .cornerRadius(4)
-                        .foregroundColor(.ankaraBlue)
+                        .foregroundColor(.ankaraLightBlue)
                 }
             }
             
