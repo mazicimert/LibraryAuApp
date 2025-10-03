@@ -64,6 +64,9 @@ struct BookListView: View {
                     viewModel.searchByBarcode(barcode)
                 }
             }
+            .sheet(item: $selectedBookForDetail) { book in
+                BookDetailView(bookTemplate: book)
+            }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
                 Button("Tamam", role: .cancel) { }
             } message: {
@@ -255,7 +258,7 @@ struct BookRowView: View {
                 Button(action: onTap) {
                     Image(systemName: "info.circle")
                         .font(.title3)
-                        .foregroundColor(.ankaraGold)
+                        .foregroundColor(.ankaraLightBlue)
                 }
                 
                 if canDelete {

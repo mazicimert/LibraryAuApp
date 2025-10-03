@@ -26,7 +26,7 @@ struct LoadingOverlayView: View {
                     .font(.subheadline)
             }
             .padding(24)
-            .background(Color.black.opacity(0.7))
+            .background(Color.black.opacity(0.3))
             .cornerRadius(12)
         }
     }

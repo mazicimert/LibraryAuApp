@@ -19,7 +19,7 @@ struct LoadingView: View {
             
             VStack(spacing: 20) {
                 ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .blue))
+                    .progressViewStyle(CircularProgressViewStyle(tint: .ankaraLightBlue))
                     .scaleEffect(1.5)
                 
                 Text("Yükleniyor...")
