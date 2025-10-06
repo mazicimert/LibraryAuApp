@@ -33,6 +33,7 @@ class BarcodeGenerator {
         // Tek kopya durumu: ISBN'i direkt kullan
         if copyCount == 1 && existingCopies.isEmpty {
             let copy = BookCopy(
+                bookId: bookId,
                 barcode: isbn,
                 copyNumber: 1,
                 bookTemplateId: bookTemplateId
@@ -46,6 +47,7 @@ class BarcodeGenerator {
                 let barcode = generateLIBBarcode(bookId: bookId, copyNumber: copyNumber)
                 
                 let copy = BookCopy(
+                    bookId: bookId,
                     barcode: barcode,
                     copyNumber: copyNumber,
                     bookTemplateId: bookTemplateId

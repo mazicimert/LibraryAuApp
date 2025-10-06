@@ -175,6 +175,36 @@ extension FirebaseService {
         }.eraseToAnyPublisher()
     }
     
+    /// Firestore'daki en yüksek bookId'yi al ve bir fazlasını döndür
+    func getNextBookId() -> AnyPublisher<Int, Error> {
+        return Future<Int, Error> { promise in
+            self.db.collection(Collections.bookCopies)
+                .order(by: "bookId", descending: true)
+                .limit(to: 1)
+                .getDocuments { snapshot, error in
+                    if let error = error {
+                        print("❌ getNextBookId hatası: \(error.localizedDescription)")
+                        promise(.failure(error))
+                        return
+                    }
+                    
+                    // BookCopy modelini decode et
+                    if let firstDoc = snapshot?.documents.first,
+                       let bookCopy = try? firstDoc.data(as: BookCopy.self) {
+                        let nextId = bookCopy.bookId + 1
+                        print("📊 Son bookId: \(bookCopy.bookId), Sonraki: \(nextId)")
+                        promise(.success(nextId))
+                    } else {
+                        // Hiç kopya yoksa 1'den başla
+                        print("📊 Hiç kopya yok, bookId 1'den başlatılıyor")
+                        promise(.success(1))
+                    }
+                }
+        }.eraseToAnyPublisher()
+    }
+    
+    
+    
     /// Barkod ile kitap kopyası ara
     func findBookCopy(by barcode: String) -> AnyPublisher<BookCopy?, Error> {
         return Future<BookCopy?, Error> { promise in

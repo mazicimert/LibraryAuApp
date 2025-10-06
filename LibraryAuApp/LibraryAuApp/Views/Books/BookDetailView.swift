@@ -23,7 +23,7 @@ struct BookDetailView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color.ankaraBlue.opacity(0.2)
+                Color.ankaraBlue.opacity(0.3)
                     .ignoresSafeArea()
                 
                 ScrollView {
@@ -267,12 +267,14 @@ struct BookCopyRowView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color.ankaraCardBackground)
+        .background(Color(UIColor.systemGray5))
         .cornerRadius(10)
+        .shadow(radius: 1, y:1)
         .overlay(
             RoundedRectangle(cornerRadius: 10)
                 .stroke(Color.ankaraSectionBackground.opacity(0.2), lineWidth: 1)
         )
+
     }
 }
 

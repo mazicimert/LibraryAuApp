@@ -13,13 +13,15 @@ import FirebaseFirestore
 // Fiziksel kitap kopyası - Her kitapın fiziksel örneğini temsil eder
 struct BookCopy: Codable, Identifiable {
     @DocumentID var id: String?
+    let bookId: Int              // Kitabın sıra numarası
     let barcode: String          // ISBN veya LIB formatında benzersiz kod
     let copyNumber: Int          // Kopya numarası (1, 2, 3...)
     var isAvailable: Bool        // Müsait mi? (ödünç verilebilir mi?)
     let bookTemplateId: String   // Bağlı olduğu kitap şablonunun ID'si
     let createdAt: Timestamp
     
-    init(barcode: String, copyNumber: Int, bookTemplateId: String) {
+    init(bookId: Int, barcode: String, copyNumber: Int, bookTemplateId: String) {
+        self.bookId = bookId
         self.barcode = barcode
         self.copyNumber = copyNumber
         self.isAvailable = true  // Yeni kopya varsayılan olarak müsait

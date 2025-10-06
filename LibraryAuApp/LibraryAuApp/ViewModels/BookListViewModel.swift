@@ -36,6 +36,8 @@ class BookListViewModel: ObservableObject {
     @Published var newBookCategory = ""
     @Published var newBookDescription = ""
     @Published var isAddingBook = false
+    @Published var nextBookId: Int = 1
+
     
     // MARK: - Private Properties
     private let firebaseService = FirebaseService.shared
@@ -67,6 +69,20 @@ class BookListViewModel: ObservableObject {
     init() {
         setupBindings()
         loadBooks()
+        loadNextBookId()
+
+    }
+    
+    private func loadNextBookId() {
+        firebaseService.getNextBookId()
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { _ in },
+                receiveValue: { [weak self] nextId in
+                    self?.nextBookId = nextId
+                }
+            )
+            .store(in: &cancellables)
     }
     
     
@@ -189,6 +205,103 @@ extension BookListViewModel {
 // MARK: - Book Management
 extension BookListViewModel {
     
+    
+    /// Yeni kitap ve kopyalarını ekle
+    func addNewBookWithCopies(copyCount: Int, completion: @escaping () -> Void) {
+        guard networkManager.isOnline else {
+            showAlert(title: "Bağlantı Hatası", message: "Kitap eklemek için internet bağlantısı gereklidir")
+            return
+        }
+        
+        guard authService.hasPermission(.manageBooks) else {
+            showAlert(title: "Yetki Hatası", message: "Kitap ekleme yetkiniz yok")
+            return
+        }
+        
+        guard isAddBookFormValid else {
+            showAlert(title: "Form Hatası", message: "Lütfen tüm zorunlu alanları doldurun")
+            return
+        }
+        
+        guard copyCount > 0 else {
+            showAlert(title: "Hata", message: "En az 1 kopya oluşturmalısınız")
+            return
+        }
+        
+        isAddingBook = true
+        
+        // BookTemplate oluştur
+        let newBook = BookTemplate(
+            title: newBookTitle.trimmed,
+            author: newBookAuthor.trimmed,
+            isbn: newBookISBN.trimmed,
+            publisher: newBookPublisher.trimmed,
+            editor: newBookEditor.trimmed,
+            category: newBookCategory.trimmed,
+            description: newBookDescription.trimmed
+        )
+        
+        // Önce kitap şablonunu ekle
+        firebaseService.addBookTemplate(newBook)
+            .flatMap { [weak self] bookTemplateId -> AnyPublisher<[String], Error> in
+                guard let self = self else {
+                    return Fail(error: FirebaseError.invalidData).eraseToAnyPublisher()
+                }
+                
+                // Şimdi kopyaları oluştur
+                let currentBookId = self.nextBookId
+                let copies = BarcodeGenerator.createBookCopies(
+                    bookId: currentBookId,
+                    isbn: self.newBookISBN.trimmed,
+                    copyCount: copyCount,
+                    bookTemplateId: bookTemplateId
+                )
+                
+                // Tüm kopyaları sırayla ekle
+                let copyPublishers = copies.map { copy in
+                    self.firebaseService.addBookCopy(copy)
+                }
+                
+                // Tüm copy ekleme işlemlerini birleştir
+                return Publishers.MergeMany(copyPublishers)
+                    .collect()
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] result in
+                    self?.isAddingBook = false
+                    
+                    if case .failure(let error) = result {
+                        self?.showAlert(
+                            title: "Ekleme Hatası",
+                            message: "Kitap eklenirken hata oluştu: \(error.localizedDescription)"
+                        )
+                    }
+                },
+                receiveValue: { [weak self] copyIds in
+                    guard let self = self else { return }
+                    
+                    // Başarılı ekleme
+                    self.clearAddBookForm()
+                    self.showAddBookSheet = false
+                    self.nextBookId += 1
+                    self.loadBooks()
+                    
+                    self.showAlert(
+                        title: "Başarılı",
+                        message: "Kitap ve \(copyIds.count) kopya başarıyla eklendi"
+                    )
+                    
+                    print("✅ Yeni kitap ve \(copyIds.count) kopya eklendi")
+                    
+                    // Completion çağır
+                    completion()
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
     /// Yeni kitap ekle
     func addNewBook() {
         guard networkManager.isOnline else {
@@ -235,6 +348,7 @@ extension BookListViewModel {
                     // Başarılı ekleme
                     self?.clearAddBookForm()
                     self?.showAddBookSheet = false
+                    self?.nextBookId += 1 // ID'yi artır
                     self?.loadBooks() // Listeyi yenile
                     
                     self?.showAlert(

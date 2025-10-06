@@ -21,7 +21,7 @@ struct BookListView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color.ankaraBlue.opacity(0.2)
+                Color.ankaraBlue.opacity(0.3)
                     .ignoresSafeArea()
                 
                 // Ana içerik
@@ -293,59 +293,6 @@ struct CategoryFilterChip: View {
                 .background(isSelected ? Color.ankaraBlue : Color.gray.opacity(0.2))
                 .foregroundColor(isSelected ? .white : .primary)
                 .cornerRadius(16)
-        }
-    }
-}
-
-// MARK: - AddBookView
-// Yeni kitap ekleme ekranı
-struct AddBookView: View {
-    @ObservedObject var viewModel: BookListViewModel
-    @Environment(\.dismiss) var dismiss
-    
-    var body: some View {
-        NavigationView {
-            Form {
-                Section(header: Text("Kitap Bilgileri")) {
-                    TextField("Kitap Adı *", text: $viewModel.newBookTitle)
-                    TextField("Yazar *", text: $viewModel.newBookAuthor)
-                    TextField("ISBN *", text: $viewModel.newBookISBN)
-                    TextField("Yayınevi *", text: $viewModel.newBookPublisher)
-                    TextField("Editör", text: $viewModel.newBookEditor)
-                    TextField("Kategori", text: $viewModel.newBookCategory)
-                }
-                
-                Section(header: Text("Açıklama")) {
-                    TextEditor(text: $viewModel.newBookDescription)
-                        .frame(minHeight: 100)
-                }
-                
-                if !viewModel.addBookFormErrors.isEmpty {
-                    Section(header: Text("Hatalar")) {
-                        ForEach(viewModel.addBookFormErrors, id: \.self) { error in
-                            Text(error)
-                                .foregroundColor(.red)
-                                .font(.caption)
-                        }
-                    }
-                }
-            }
-            .navigationTitle("Yeni Kitap")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("İptal") {
-                        dismiss()
-                    }
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Kaydet") {
-                        viewModel.addNewBook()
-                    }
-                    .disabled(!viewModel.isAddBookFormValid || viewModel.isAddingBook)
-                }
-            }
         }
     }
 }
