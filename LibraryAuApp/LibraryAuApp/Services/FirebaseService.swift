@@ -643,6 +643,8 @@ extension FirebaseService {
                     group.enter()
                     
                     let template = bookData.toBookTemplate()
+                    let bookId = index + 1
+
                     
                     // BookTemplate'i ekle ve ID'yi al
                     do {
@@ -661,7 +663,7 @@ extension FirebaseService {
                             
                             // BookCopy'leri gerçek ID ile oluştur
                             let copies = BarcodeGenerator.createBookCopies(
-                                bookId: index + 1,
+                                bookId: bookId,
                                 isbn: bookData.isbn,
                                 copyCount: bookData.copyCount,
                                 bookTemplateId: realBookTemplateId

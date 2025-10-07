@@ -64,6 +64,9 @@ struct BookDetailView: View {
             .refreshable {
                 viewModel.loadBookCopies(for: bookTemplate.id ?? "")
             }
+            .sheet(isPresented: $showAddCopySheet) {
+                AddCopyView(bookTemplate: bookTemplate, viewModel: viewModel)
+            }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
                 Button("Tamam", role: .cancel) { }
             } message: {

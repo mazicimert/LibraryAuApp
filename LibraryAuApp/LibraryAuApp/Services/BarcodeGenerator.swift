@@ -27,36 +27,34 @@ class BarcodeGenerator {
         bookTemplateId: String
     ) -> [BookCopy] {
         
-        var newCopies: [BookCopy] = []
+        var copies: [BookCopy] = []
         let startingCopyNumber = getNextCopyNumber(from: existingCopies)
+        let totalCopies = existingCopies.count + copyCount
         
-        // Tek kopya durumu: ISBN'i direkt kullan
-        if copyCount == 1 && existingCopies.isEmpty {
+        for i in 0..<copyCount {
+            let copyNumber = startingCopyNumber + i
+            
+            let barcode: String
+            
+            if totalCopies == 1 {
+                // Tek kopya: ISBN kullan
+                barcode = isbn
+            } else {
+                // Çoklu kopya: LIB formatı
+                barcode = "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
+            }
+            
             let copy = BookCopy(
-                bookId: bookId,
-                barcode: isbn,
-                copyNumber: 1,
+                bookId: bookId,  // ← Burada bookId kullan
+                barcode: barcode,
+                copyNumber: copyNumber,
                 bookTemplateId: bookTemplateId
             )
-            newCopies.append(copy)
-        }
-        // Birden fazla kopya: LIB formatını kullan
-        else {
-            for i in 0..<copyCount {
-                let copyNumber = startingCopyNumber + i
-                let barcode = generateLIBBarcode(bookId: bookId, copyNumber: copyNumber)
-                
-                let copy = BookCopy(
-                    bookId: bookId,
-                    barcode: barcode,
-                    copyNumber: copyNumber,
-                    bookTemplateId: bookTemplateId
-                )
-                newCopies.append(copy)
-            }
+            
+            copies.append(copy)
         }
         
-        return newCopies
+        return copies
     }
     
     
@@ -78,7 +76,6 @@ class BarcodeGenerator {
     /// - Returns: Sonraki kullanılabilir kopya numarası
     private static func getNextCopyNumber(from existingCopies: [BookCopy]) -> Int {
         guard !existingCopies.isEmpty else { return 1 }
-        
         let maxCopyNumber = existingCopies.map { $0.copyNumber }.max() ?? 0
         return maxCopyNumber + 1
     }
