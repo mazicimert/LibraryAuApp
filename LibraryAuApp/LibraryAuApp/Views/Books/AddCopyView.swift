@@ -78,7 +78,7 @@ struct AddCopyView: View {
             .overlay(
                 Group {
                     if addCopyViewModel.isAddingCopies {
-                        LoadingOverlay(message: "Kopyalar ekleniyor...")
+                        LoadingOverlayView(message: "Kopyalar ekleniyor...")
                     }
                 }
             )
@@ -297,33 +297,6 @@ struct BarcodePreviewRow: View {
         .padding(.vertical, 2)
     }
 }
-
-// MARK: - LoadingOverlay
-struct LoadingOverlay: View {
-    let message: String
-    
-    var body: some View {
-        ZStack {
-            Color.black.opacity(0.3)
-                .ignoresSafeArea()
-            
-            VStack(spacing: 16) {
-                ProgressView()
-                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                    .scaleEffect(1.2)
-                
-                Text(message)
-                    .foregroundColor(.white)
-                    .font(.subheadline)
-            }
-            .padding(24)
-            .background(Color.black.opacity(0.7))
-            .cornerRadius(12)
-        }
-    }
-}
-
-
 
 // MARK: - Preview
 struct AddCopyView_Previews: PreviewProvider {

@@ -11,6 +11,8 @@ import SwiftUI
 // MARK: - LoadingOverlayView
 // Overlay loading indicator
 struct LoadingOverlayView: View {
+    let message: String
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.3)
@@ -21,7 +23,7 @@ struct LoadingOverlayView: View {
                     .progressViewStyle(CircularProgressViewStyle(tint: .white))
                     .scaleEffect(1.2)
                 
-                Text("Yükleniyor...")
+                Text(message)
                     .foregroundColor(.white)
                     .font(.subheadline)
             }
@@ -183,7 +185,7 @@ struct CustomButton: View {
 #Preview("Loading Overlay") {
     ZStack {
         Color.blue.ignoresSafeArea()
-        LoadingOverlayView()
+        LoadingOverlayView(message: "Yükleniyor...")
     }
 }
 

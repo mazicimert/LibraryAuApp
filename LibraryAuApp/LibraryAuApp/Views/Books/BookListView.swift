@@ -43,7 +43,7 @@ struct BookListView: View {
                 
                 // Loading overlay
                 if viewModel.showLoadingIndicator {
-                    LoadingOverlayView()
+                    LoadingOverlayView(message: "Yükleniyor...")
                 }
             }
             .navigationTitle("Kitaplar")

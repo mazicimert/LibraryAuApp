@@ -28,22 +28,6 @@ struct AdminManagementView: View {
 }
 
 
-// MARK: - Placeholder StudentListView
-// Öğrenci listesi için geçici placeholder
-
-struct StudentListView: View {
-    var body: some View {
-        NavigationView {
-            VStack {
-                Text("Öğrenci Listesi - Geliştiriliyor")
-                    .font(.title2)
-                Spacer()
-            }
-            .navigationTitle("Öğrenciler")
-        }
-    }
-}
-
 // MARK: - Placeholder BorrowedBooksView
 // Ödünç kitaplar için geçici placeholder
 struct BorrowedBooksView: View {
