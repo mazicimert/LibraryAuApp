@@ -21,33 +21,28 @@ struct AddCopyView: View {
     // MARK: - Body
     var body: some View {
         NavigationView {
-            ZStack {
-                // Arka plan
-                Color.ankaraBlue.opacity(0.3)
-                    .ignoresSafeArea()
+            
+            Form {
+                // Kitap Bilgisi
+                bookInfoSection
                 
-                Form {
-                    
-                    // Kitap Bilgisi
-                    bookInfoSection
-                    
-                    // Mevcut Kopyalar Özeti
-                    existingCopiesSection
-                    
-                    // Yeni Kopya Ayarları
-                    newCopySection
-                    
-                    // Barkod Önizlemesi
-                    barcodePreviewSection
-                    
-                    // Validasyon
-                    if !addCopyViewModel.validationErrors.isEmpty {
-                        validationErrorsSection
-                    }
+                // Mevcut Kopyalar Özeti
+                existingCopiesSection
+                
+                // Yeni Kopya Ayarları
+                newCopySection
+                
+                // Barkod Önizlemesi
+                barcodePreviewSection
+                
+                // Validasyon
+                if !addCopyViewModel.validationErrors.isEmpty {
+                    validationErrorsSection
                 }
             }
             .scrollContentBackground(.hidden)
             .background(.clear)
+            .ankaraBackground()
             .navigationTitle("Yeni Kopya Ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -138,13 +133,13 @@ struct AddCopyView: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
-                
+                    
                     Text("\(viewModel.bookCopies.count)")
                         .font(.title2)
                         .fontWeight(.bold)
                 }
                 .frame(maxWidth: .infinity)
-
+                
                 
                 // Müsait
                 VStack(spacing: 4) {
@@ -159,7 +154,7 @@ struct AddCopyView: View {
                         .foregroundColor(.ankaraSuccess)
                 }
                 .frame(maxWidth: .infinity)
-
+                
                 
                 // Ödünçte
                 VStack(spacing: 4) {
@@ -174,7 +169,7 @@ struct AddCopyView: View {
                         .foregroundColor(.ankaraDanger)
                 }
                 .frame(maxWidth: .infinity)
-
+                
             }
             .padding(.vertical, 8)
         }.listRowBackground(Color(UIColor.systemGray5))

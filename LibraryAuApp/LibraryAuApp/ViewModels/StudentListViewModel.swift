@@ -45,10 +45,13 @@ class StudentListViewModel: ObservableObject {
     
     var isAddStudentFormValid: Bool {
         return !newStudentName.trimmed.isEmpty &&
+        newStudentName.trimmed.count >= 2 &&
         !newStudentSurname.trimmed.isEmpty &&
-        !newStudentNumber.trimmed.isEmpty &&
-        newStudentNumber.trimmed.count >= 3 &&
-        !newStudentPhoneNumber.trimmed.isEmpty
+        newStudentSurname.trimmed.count >= 2 &&
+        newStudentNumber.trimmed.count == 8 &&
+        !newStudentPhoneNumber.trimmed.isEmpty &&
+        validatePhoneNumber(newStudentPhoneNumber) &&
+        isStudentNumberUnique(newStudentNumber.trimmed)
     }
     
     var studentsCount: Int {
@@ -94,6 +97,11 @@ extension StudentListViewModel {
     func loadStudents() {
         guard networkManager.isOnline else {
             loadingState = .error("İnternet bağlantısı gereklidir")
+            return
+        }
+        
+        guard !isLoading else {
+            print("⏳ Zaten yükleme devam ediyor")
             return
         }
         
@@ -199,18 +207,21 @@ extension StudentListViewModel {
         }
         
         // Öğrenci numarası benzersizliği kontrolü
-        if students.contains(where: { $0.studentNumber == newStudentNumber.trimmed }) {
+        if !isStudentNumberUnique(newStudentNumber.trimmed) {
             showAlert(title: "Tekrar Eden Numara", message: "Bu öğrenci numarası zaten kullanılıyor")
             return
         }
         
         isAddingStudent = true
         
+        // Tam formatlanmış telefon numarası
+        let fullPhoneNumber = getFormattedPhoneForSave()
+        
         let newStudent = Student(
             name: newStudentName.trimmed,
             surname: newStudentSurname.trimmed,
             studentNumber: newStudentNumber.trimmed,
-            phoneNumber: newStudentPhoneNumber.trimmed
+            phoneNumber: fullPhoneNumber
         )
         
         firebaseService.addStudent(newStudent)
@@ -388,39 +399,114 @@ extension StudentListViewModel {
         
         if newStudentName.trimmed.isEmpty {
             errors.append("Öğrenci adı boş olamaz")
+        } else if newStudentName.trimmed.count < 2 {
+            errors.append("Öğrenci adı en az 2 karakter olmalıdır")
         }
         
         if newStudentSurname.trimmed.isEmpty {
             errors.append("Öğrenci soyadı boş olamaz")
+        } else if newStudentSurname.trimmed.count < 2 {
+            errors.append("Öğrenci soyadı en az 2 karakter olmalıdır")
         }
         
         if newStudentNumber.trimmed.isEmpty {
             errors.append("Öğrenci numarası boş olamaz")
-        } else if newStudentNumber.trimmed.count < 3 {
-            errors.append("Öğrenci numarası en az 3 karakter olmalıdır")
+        } else if newStudentNumber.trimmed.count < 8 {
+            errors.append("Öğrenci numarası 8 haneli olmalıdır (şu an: \(newStudentNumber.trimmed.count) hane)")
+        } else if newStudentNumber.trimmed.count > 8 {
+            errors.append("Öğrenci numarası en fazla 8 hane olabilir")
+        } else if !isStudentNumberUnique(newStudentNumber.trimmed) {
+            errors.append("Bu öğrenci numarası zaten kullanılıyor")
         }
         
         if newStudentPhoneNumber.trimmed.isEmpty {
             errors.append("Telefon numarası boş olamaz")
+        } else if !validatePhoneNumber(newStudentPhoneNumber) {
+            errors.append("Geçerli bir cep telefonu numarası giriniz (5XX XXX XXXX)")
         }
         
         return errors
     }
     
-    /// Telefon numarası formatını düzenle
-    func formatPhoneNumber(_ input: String) -> String {
+    /// Öğrenci numarası input'unu formatla (maksimum 8 hane)
+    func formatStudentNumberInput(_ input: String) {
         // Sadece rakamları al
         let digits = input.filter { $0.isNumber }
         
-        // Türkiye telefon formatına çevir
-        if digits.count == 11 && digits.hasPrefix("0") {
-            let formatted = String(digits.dropFirst()) // 0'ı at
-            return "+90 " + formatted
-        } else if digits.count == 10 {
-            return "+90 " + digits
+        // Maksimum 8 rakam
+        let limitedDigits = String(digits.prefix(8))
+        
+        // Sadece değişiklik varsa güncelle
+        if limitedDigits != input {
+            DispatchQueue.main.async { [weak self] in
+                self?.newStudentNumber = limitedDigits
+            }
+        }
+    }
+    
+    /// Telefon numarası input'unu formatla (onChange için)
+    func formatPhoneNumberInput(_ input: String) {
+        // Sadece rakamları al
+        let digits = input.filter { $0.isNumber }
+        
+        // Maksimum 10 rakam
+        let limitedDigits = String(digits.prefix(10))
+        
+        // Boşsa direkt temizle
+        if limitedDigits.isEmpty {
+            DispatchQueue.main.async { [weak self] in
+                self?.newStudentPhoneNumber = ""
+            }
+            return
         }
         
-        return input
+        // Format uygula
+        let formatted = formatPhoneNumberDisplay(limitedDigits)
+        
+        // Sonsuz döngüyü engellemek için sadece değişiklilik olduğnda
+        if formatted != input {
+            DispatchQueue.main.async { [weak self] in
+                self?.newStudentPhoneNumber = formatted
+            }
+        }
+    }
+    
+    
+    /// Telefon numarası görüntüleme formatı
+    private func formatPhoneNumberDisplay(_ digits: String) -> String {
+        guard !digits.isEmpty else { return "" }
+        
+        var result = ""
+        
+        // 5XX XXX XXXX formatı
+        for (index, digit) in digits.enumerated() {
+            if index == 3 || index == 6 {
+                result += " "
+            }
+            result.append(digit)
+        }
+        
+        return result
+    }
+    
+    /// Telefon numarası validasyonu
+    func validatePhoneNumber(_ phone: String) -> Bool {
+        let digits = phone.filter { $0.isNumber }
+        
+        // 10 rakam olmalı ve 5 ile başlamalı
+        return digits.count == 10 && digits.hasPrefix("5")
+    }
+    
+    /// Tam telefon numarası formatı (kaydetmek için)
+    func getFormattedPhoneForSave() -> String {
+        let digits = newStudentPhoneNumber.filter { $0.isNumber }
+        
+        guard digits.count == 10 else {
+            return newStudentPhoneNumber
+        }
+        
+        // +90 5XX XXX XXXX formatı
+        return "+90 \(formatPhoneNumberDisplay(digits))"
     }
 }
 

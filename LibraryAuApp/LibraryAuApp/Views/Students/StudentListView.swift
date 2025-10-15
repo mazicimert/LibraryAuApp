@@ -21,9 +21,6 @@ struct StudentListView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color.ankaraBlue.opacity(0.3)
-                    .ignoresSafeArea()
-                
                 // Ana içerik
                 VStack(spacing: 0) {
                     // Arama bölümü
@@ -46,6 +43,7 @@ struct StudentListView: View {
                     LoadingOverlayView(message: "Yükleniyor...")
                 }
             }
+            .ankaraBackground()
             .navigationTitle("Öğrenciler")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -69,6 +67,12 @@ struct StudentListView: View {
             }
             .refreshable {
                 viewModel.refreshStudents()
+            }
+            .sheet(isPresented: $viewModel.showAddStudentSheet) {
+                AddStudentView(viewModel: viewModel)
+            }
+            .sheet(item: $selectedStudentForDetail) { student in
+                StudentDetailView(student: student)
             }
             .confirmationDialog("Öğrenci Listesi Export", isPresented: $showingExportSheet) {
                 Button("CSV olarak Export Et") {
@@ -187,13 +191,13 @@ struct StudentRowView: View {
             VStack {
                 ZStack {
                     Circle()
-                        .fill(Color.ankaraSuccess.opacity(0.1))
+                        .fill(Color.ankaraGold.opacity(0.2))
                         .frame(width: 50, height: 50)
                     
                     Text(student.name.prefix(1).uppercased())
                         .font(.title2)
                         .fontWeight(.bold)
-                        .foregroundColor(.ankaraSuccess)
+                        .foregroundColor(.ankaraGold)
                 }
                 
                 Spacer()

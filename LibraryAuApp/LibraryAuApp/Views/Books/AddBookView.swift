@@ -20,33 +20,29 @@ struct AddBookView: View {
     // MARK: - Body
     var body: some View {
         NavigationView {
-            ZStack {
-                // Arka plan
-                Color.ankaraBlue.opacity(0.3)
-                    .ignoresSafeArea()
+            
+            Form {
                 
-                Form {
-                    
-                    // Temel Bilgiler
-                    basicInfoSection
-                    
-                    // Gelişmiş Seçenekler
-                    advancedOptionsSection
-                    
-                    // İlk Kopya Ayarları
-                    initialCopySection
-                    
-                    // Validasyon Hataları
-                    if !viewModel.addBookFormErrors.isEmpty {
-                        validationErrorsSection
-                    }
-                    
-                    // Önizleme
-                    previewSection
+                // Temel Bilgiler
+                basicInfoSection
+                
+                // Gelişmiş Seçenekler
+                advancedOptionsSection
+                
+                // İlk Kopya Ayarları
+                initialCopySection
+                
+                // Validasyon Hataları
+                if !viewModel.addBookFormErrors.isEmpty {
+                    validationErrorsSection
                 }
+                
+                // Önizleme
+                previewSection
             }
             .scrollContentBackground(.hidden)
             .background(.clear)
+            .ankaraBackground()
             .navigationTitle("Yeni Kitap Ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -62,7 +58,7 @@ struct AddBookView: View {
                     }
                     .disabled(!isFormValid || viewModel.isAddingBook)
                     .foregroundStyle(isFormValid ? Color.ankaraLightBlue : Color.gray)
-
+                    
                 }
             }
             .disabled(viewModel.isAddingBook)
@@ -112,7 +108,7 @@ struct AddBookView: View {
                 .autocapitalization(.words)
         }
         .listRowBackground(Color(UIColor.systemGray5))
-
+        
     }
     
     // MARK: - Advanced Options Section
@@ -173,8 +169,8 @@ struct AddBookView: View {
                 value: $initialCopyCount,
                 in: 1...10
             ).listRowBackground(Color(UIColor.systemGray5))
-
-
+            
+            
             
             // Barkod önizlemesi
             VStack(alignment: .leading, spacing: 8) {
@@ -210,7 +206,7 @@ struct AddBookView: View {
                         .italic()
                 }
             }.listRowBackground(Color(UIColor.systemGray5))
-
+            
         }
     }
     
@@ -314,7 +310,7 @@ struct AddBookView: View {
             return isbn
         } else {
             
-            let bookId = viewModel.nextBookId 
+            let bookId = viewModel.nextBookId
             return "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
         }
     }

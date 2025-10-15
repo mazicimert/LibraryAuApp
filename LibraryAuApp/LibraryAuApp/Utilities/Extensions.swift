@@ -147,9 +147,53 @@ extension UIColor {
     static let ankaraGold = UIColor(red: 0.80, green: 0.62, blue: 0.11, alpha: 1.0)
 }
 
+// MARK: - Ankara Background Modifier
+struct AnkaraBackgroundModifier: ViewModifier {
+    @Environment(\.colorScheme) var colorScheme
+    
+    func body(content: Content) -> some View {
+        ZStack {
+            backgroundGradient
+                .ignoresSafeArea()
+            
+            content
+        }
+    }
+    
+    private var backgroundGradient: some View {
+        Group {
+            if colorScheme == .dark {
+                
+                LinearGradient(
+                    colors: [
+                        Color.black.opacity(0.6),
+                        Color.ankaraBlue.opacity(0.7)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            } else {
+                LinearGradient(
+                    colors: [
+                        Color.black.opacity(0.2),
+                        Color.ankaraLightBlue.opacity(0.7)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            }
+        }
+    }
+}
+
 
 // MARK: - View Extensions
 extension View {
+    
+    /// Ankara Üniversitesi arka plan rengi
+    func ankaraBackground() -> some View {
+        modifier(AnkaraBackgroundModifier())
+    }
     
     
     /// Klavyeyi kapat
@@ -282,6 +326,7 @@ struct Extensions_Previews: PreviewProvider {
             .padding()
             
         }
+        .ankaraBackground()
         .previewLayout(.sizeThatFits)
     }
 }

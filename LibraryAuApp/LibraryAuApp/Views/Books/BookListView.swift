@@ -21,9 +21,6 @@ struct BookListView: View {
     var body: some View {
         NavigationView {
             ZStack {
-                Color.ankaraBlue.opacity(0.3)
-                    .ignoresSafeArea()
-                
                 // Ana içerik
                 VStack(spacing: 0) {
                     // Arama ve filtre bölümü
@@ -46,6 +43,7 @@ struct BookListView: View {
                     LoadingOverlayView(message: "Yükleniyor...")
                 }
             }
+            .ankaraBackground()
             .navigationTitle("Kitaplar")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {

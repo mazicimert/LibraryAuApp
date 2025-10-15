@@ -22,25 +22,21 @@ struct BookDetailView: View {
     // MARK: - Body
     var body: some View {
         NavigationView {
-            ZStack {
-                Color.ankaraBlue.opacity(0.3)
-                    .ignoresSafeArea()
-                
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
-                        // Kitap Genel Bilgileri
-                        bookInfoSection
-                        
-                        Divider()
-                        
-                        // Fiziksel Kopyalar Bölümü
-                        bookCopiesSection
-                        
-                        Spacer()
-                    }
-                    .padding()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // Kitap Genel Bilgileri
+                    bookInfoSection
+                    
+                    Divider()
+                    
+                    // Fiziksel Kopyalar Bölümü
+                    bookCopiesSection
+                    
+                    Spacer()
                 }
+                .padding()
             }
+            .ankaraBackground()
             .navigationTitle("Kitap Detayı")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -277,7 +273,7 @@ struct BookCopyRowView: View {
             RoundedRectangle(cornerRadius: 10)
                 .stroke(Color.ankaraSectionBackground.opacity(0.2), lineWidth: 1)
         )
-
+        
     }
 }
 
