@@ -28,21 +28,6 @@ struct AdminManagementView: View {
 }
 
 
-// MARK: - Placeholder BorrowedBooksView
-// Ödünç kitaplar için geçici placeholder
-struct BorrowedBooksView: View {
-    var body: some View {
-        NavigationView {
-            VStack {
-                Text("Ödünç Kitaplar - Geliştiriliyor")
-                    .font(.title2)
-                Spacer()
-            }
-            .navigationTitle("Ödünçler")
-        }
-    }
-}
-
 
 // MARK: - Previews
 #Preview("Admin Management") {
