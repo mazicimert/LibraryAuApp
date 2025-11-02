@@ -18,6 +18,15 @@ struct LoginView: View {
     @State private var showForgotPassword = false
     @State private var showPassword = false
     
+    private var loginAlertBinding: Binding<Bool> {
+        Binding(
+            get: { viewModel.showAlert && !showRegister && !showForgotPassword },
+            set: { newValue in
+                viewModel.showAlert = newValue
+            }
+        )
+    }
+    
     // MARK: - Body
     var body: some View {
         GeometryReader { geometry in
@@ -45,7 +54,7 @@ struct LoginView: View {
         }
         .background(backgroundGradient)
         .navigationBarHidden(true)
-        .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
+        .alert(viewModel.alertTitle, isPresented: loginAlertBinding) {
             Button("Tamam", role: .cancel) { }
         } message: {
             Text(viewModel.alertMessage)
@@ -57,9 +66,8 @@ struct LoginView: View {
             ForgotPasswordView(viewModel: viewModel)
         }
     }
-    
+     
     // MARK: - View Components
-    
     private var backgroundGradient: some View {
         LinearGradient(
             gradient: Gradient(colors: [
