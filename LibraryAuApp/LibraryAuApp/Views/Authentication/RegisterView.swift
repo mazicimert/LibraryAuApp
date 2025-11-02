@@ -12,13 +12,17 @@ import SwiftUI
 struct RegisterView: View {
     
     // MARK: - Environment & ViewModel
-    @StateObject private var viewModel = AuthenticationViewModel()
+    @ObservedObject private var viewModel = AuthenticationViewModel()
     @EnvironmentObject var networkManager: NetworkManager
     @Environment(\.dismiss) var dismiss
     
     // MARK: - State Properties
     @State private var showPassword = false
     @State private var showConfirmPassword = false
+    
+    init(viewModel: AuthenticationViewModel) {
+        self._viewModel = ObservedObject(initialValue: viewModel)
+    }
     
     // MARK: - Body
     var body: some View {
@@ -313,12 +317,16 @@ struct SecureFormFieldView: View {
 // MARK: - ForgotPasswordView
 // Şifre sıfırlama ekranı
 struct ForgotPasswordView: View {
-    @StateObject private var viewModel = AuthenticationViewModel()
+    @ObservedObject private var viewModel = AuthenticationViewModel()
     @EnvironmentObject var networkManager: NetworkManager
     @Environment(\.dismiss) var dismiss
     
     @State private var email = ""
     @State private var isLoading = false
+    
+    init(viewModel: AuthenticationViewModel) {
+        self._viewModel = ObservedObject(initialValue: viewModel)
+    }
     
     var body: some View {
         NavigationView {
@@ -416,11 +424,11 @@ struct ForgotPasswordView: View {
 
 // MARK: - Preview
 #Preview {
-    RegisterView()
+    RegisterView(viewModel: AuthenticationViewModel())
         .environmentObject(NetworkManager.shared)
 }
 
 #Preview("Forgot Password") {
-    ForgotPasswordView()
+    ForgotPasswordView(viewModel: AuthenticationViewModel())
         .environmentObject(NetworkManager.shared)
 }

@@ -51,10 +51,10 @@ struct LoginView: View {
             Text(viewModel.alertMessage)
         }
         .sheet(isPresented: $showRegister) {
-            RegisterView()
+            RegisterView(viewModel: viewModel)
         }
         .sheet(isPresented: $showForgotPassword) {
-            ForgotPasswordView()
+            ForgotPasswordView(viewModel: viewModel)
         }
     }
     

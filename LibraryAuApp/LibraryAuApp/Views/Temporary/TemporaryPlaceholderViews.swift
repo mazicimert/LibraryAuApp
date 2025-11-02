@@ -12,20 +12,7 @@ import SwiftUI
 // Bu dosya geçici placeholder view'ları içerir
 // Gerçek implementasyonları tamamlandığında bu dosya silinecek
 
-// MARK: - Placeholder AdminManagementView
-// Admin yönetimi için geçici placeholder
-struct AdminManagementView: View {
-    var body: some View {
-        NavigationView {
-            VStack {
-                Text("Admin Yönetimi - Geliştiriliyor")
-                    .font(.title2)
-                Spacer()
-            }
-            .navigationTitle("Adminler")
-        }
-    }
-}
+
 
 
 

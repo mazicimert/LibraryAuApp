@@ -488,6 +488,7 @@ extension FirebaseService {
                 .order(by: "createdAt")
                 .getDocuments { snapshot, error in
                     if let error = error {
+                        print("❌ fetchAdminUsers hatası: \(error.localizedDescription)")
                         promise(.failure(error))
                         return
                     }
@@ -496,6 +497,7 @@ extension FirebaseService {
                         try? document.data(as: AdminUser.self)
                     } ?? []
                     
+                    print("✅ fetchAdminUsers başarılı: \(adminUsers.count) admin")
                     promise(.success(adminUsers))
                 }
         }.eraseToAnyPublisher()
@@ -510,6 +512,9 @@ extension FirebaseService {
                 .order(by: "createdAt")
                 .getDocuments { snapshot, error in
                     if let error = error {
+                        print("❌ fetchPendingAdmins hatası: \(error.localizedDescription)")
+                        // Eğer index yoksa, hata mesajında link olacak
+                        print("💡 Index oluşturmak için hata mesajındaki linke tıklayın")
                         promise(.failure(error))
                         return
                     }
@@ -518,23 +523,31 @@ extension FirebaseService {
                         try? document.data(as: AdminUser.self)
                     } ?? []
                     
+                    print("✅ fetchPendingAdmins başarılı: \(pendingAdmins.count) bekleyen")
                     promise(.success(pendingAdmins))
                 }
         }.eraseToAnyPublisher()
     }
     
+    
     /// Admin kullanıcı ekle/güncelle
     func saveAdminUser(_ adminUser: AdminUser) -> AnyPublisher<Void, Error> {
         return Future<Void, Error> { promise in
-            guard let userId = Auth.auth().currentUser?.uid else {
-                promise(.failure(FirebaseError.authenticationRequired))
+            
+            guard let adminId = adminUser.id else {
+                print("❌ saveAdminUser: Güncellenecek adminin ID'si (documentID) bulunamadı.")
+                promise(.failure(FirebaseError.invalidDocumentID))
                 return
             }
             
             do {
-                try self.db.collection(Collections.adminUsers).document(userId).setData(from: adminUser)
+                // DOĞRU HEDEF:
+                // 'adminId' kullanarak doğru adminin belgesini güncelle.
+                try self.db.collection(Collections.adminUsers).document(adminId).setData(from: adminUser)
+                print("✅ saveAdminUser başarılı (Güncellenen: \(adminId))")
                 promise(.success(()))
             } catch {
+                print("❌ saveAdminUser hatası: \(error.localizedDescription)")
                 promise(.failure(error))
             }
         }.eraseToAnyPublisher()
@@ -547,8 +560,10 @@ extension FirebaseService {
                 .document(adminId)
                 .updateData(["isApproved": true]) { error in
                     if let error = error {
+                        print("❌ approveAdmin hatası: \(error.localizedDescription)")
                         promise(.failure(error))
                     } else {
+                        print("✅ approveAdmin başarılı: \(adminId)")
                         promise(.success(()))
                     }
                 }
@@ -560,8 +575,10 @@ extension FirebaseService {
         return Future<Void, Error> { promise in
             self.db.collection(Collections.adminUsers).document(adminId).delete { error in
                 if let error = error {
+                    print("❌ deleteAdminUser hatası: \(error.localizedDescription)")
                     promise(.failure(error))
                 } else {
+                    print("✅ deleteAdminUser başarılı: \(adminId)")
                     promise(.success(()))
                 }
             }
@@ -575,11 +592,13 @@ extension FirebaseService {
                 .document(userId)
                 .getDocument { document, error in
                     if let error = error {
+                        print("❌ fetchAdminUser hatası: \(error.localizedDescription)")
                         promise(.failure(error))
                         return
                     }
                     
                     let adminUser = try? document?.data(as: AdminUser.self)
+                    print("✅ fetchAdminUser başarılı: \(adminUser?.displayName ?? "nil")")
                     promise(.success(adminUser))
                 }
         }.eraseToAnyPublisher()

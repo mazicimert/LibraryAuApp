@@ -20,12 +20,23 @@ struct AdminUser: Codable, Identifiable {
     var isApproved: Bool         // Süper admin onayı aldı mı?
     let isSuperAdmin: Bool       // Süper admin yetkisi var mı?
     
+    // MARK: - İlk kayıt için initializer
     init(email: String, displayName: String, isSuperAdmin: Bool = false) {
         self.email = email
         self.displayName = displayName
         self.isSuperAdmin = isSuperAdmin
         self.isApproved = isSuperAdmin // Süper adminler otomatik onaylı
         self.createdAt = Timestamp()
+    }
+    
+    // MARK: - Güncelleme için initializer (TÜM ALANLARI İÇERİR)
+    init(id: String?, email: String, displayName: String, createdAt: Timestamp, isApproved: Bool, isSuperAdmin: Bool) {
+        self.id = id
+        self.email = email
+        self.displayName = displayName
+        self.createdAt = createdAt
+        self.isApproved = isApproved
+        self.isSuperAdmin = isSuperAdmin
     }
 }
 
@@ -65,5 +76,17 @@ extension AdminUser {
     // Görüntüleme metni
     var displayText: String {
         return "\(displayName) (\(roleText))"
+    }
+    
+    // MARK: - Rol değiştirme için yardımcı fonksiyon
+    func withUpdatedRole(isSuperAdmin: Bool) -> AdminUser {
+        return AdminUser(
+            id: self.id,
+            email: self.email,
+            displayName: self.displayName,
+            createdAt: self.createdAt,
+            isApproved: isSuperAdmin ? true : self.isApproved,  // Süper admin yapılıyorsa otomatik onayla
+            isSuperAdmin: isSuperAdmin
+        )
     }
 }

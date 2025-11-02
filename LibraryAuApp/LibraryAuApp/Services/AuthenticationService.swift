@@ -9,6 +9,7 @@ import Foundation
 import FirebaseAuth
 import FirebaseFirestore
 import Combine
+import FirebaseCore
 
 
 // MARK: - AuthenticationService
@@ -64,8 +65,10 @@ class AuthenticationService: ObservableObject {
             .sink(
                 receiveCompletion: { [weak self] completion in
                     if case .failure(let error) = completion {
-                        print("Admin kullanıcı verisi yüklenemedi: \(error)")
-                        self?.authState = .error("Kullanıcı verisi yüklenemedi")
+                        print("⚠️ Admin kullanıcı verisi yüklenemedi: \(error)")
+                        // Hata durumunda sadece signedOut yap, error state kullanma
+                        // ViewModel'deki alert mekanizması devreye girecek
+                        self?.authState = .signedOut
                     }
                 },
                 receiveValue: { [weak self] adminUser in
@@ -78,7 +81,9 @@ class AuthenticationService: ObservableObject {
                             self?.authState = .pendingApproval
                         }
                     } else {
-                        self?.authState = .error("Kullanıcı verisi bulunamadı")
+                        print("⚠️ Admin kullanıcı verisi bulunamadı")
+                        // Kullanıcı verisi bulunamadıysa signedOut yap
+                        self?.authState = .signedOut
                     }
                 }
             )
@@ -96,56 +101,49 @@ extension AuthenticationService {
     ///   - displayName: Görüntülenecek ad
     /// - Returns: Kayıt sonucu publisher
     func signUp(email: String, password: String, displayName: String) -> AnyPublisher<Void, Error> {
-        authState = .loading
+        // Loading state'i ViewModel'de set edilecek
         
         return Future<Void, Error> { [weak self] promise in
             Auth.auth().createUser(withEmail: email, password: password) { authResult, error in
                 if let error = error {
-                    DispatchQueue.main.async {
-                        self?.authState = .error(error.localizedDescription)
-                    }
+                    // Hata ViewModel'e gönderilecek, state'i değiştirme
                     promise(.failure(error))
                     return
                 }
                 
                 guard let user = authResult?.user else {
                     let error = AuthError.userCreationFailed
-                    DispatchQueue.main.async {
-                        self?.authState = .error(error.localizedDescription)
-                    }
                     promise(.failure(error))
                     return
                 }
+                
+                let newUserId = user.uid
                 
                 // Kullanıcı profilini güncelle
                 let changeRequest = user.createProfileChangeRequest()
                 changeRequest.displayName = displayName
                 changeRequest.commitChanges { error in
                     if let error = error {
-                        print("Profil güncellenemedi: \(error)")
+                        print("⚠️ Profil güncellenemedi: \(error)")
                     }
                 }
                 
-                // AdminUser verisini Firestore'a kaydet
+                // Normal kayıttan gelen kullanıcılar isApproved = false (onay bekler)
                 let adminUser = AdminUser(
                     email: email,
                     displayName: displayName,
-                    isSuperAdmin: false  // Normal admin olarak kaydet
+                    isSuperAdmin: false
                 )
                 
-                // ÇÖZÜM 1: self'i güçlü referans olarak yakala ve direkt kullan
                 guard let strongSelf = self else {
                     promise(.failure(AuthError.userCreationFailed))
                     return
                 }
                 
-                FirebaseService.shared.saveAdminUser(adminUser)
+                strongSelf.saveAdminUserWithId(adminUser, userId: newUserId)
                     .sink(
                         receiveCompletion: { completion in
                             if case .failure(let error) = completion {
-                                DispatchQueue.main.async {
-                                    strongSelf.authState = .error("Kullanıcı profili kaydedilemedi")
-                                }
                                 promise(.failure(error))
                             }
                         },
@@ -161,20 +159,171 @@ extension AuthenticationService {
         }.eraseToAnyPublisher()
     }
     
+    
+    /// Süper Admin tarafından admin ekleme (Otomatik onaylı, süper admin oturumu korunur)
+    /// - Parameters:
+    ///   - email: Yeni admin e-posta adresi
+    ///   - password: Yeni admin şifresi
+    ///   - displayName: Yeni admin görüntülenecek ad
+    ///   - superAdminPassword: Süper admin'in şifresi (oturum doğrulama için)
+    /// - Returns: Kayıt sonucu publisher (yeni admin ID'si ile)
+    func createAdminBySuperAdmin(
+        email: String,
+        password: String,
+        displayName: String,
+        superAdminPassword: String,
+        newAdminIsSuperAdmin: Bool
+    ) -> AnyPublisher<String, Error> {
+        
+        return Future<String, Error> { [weak self] promise in
+            
+            guard let self = self else {
+                promise(.failure(AuthError.userNotFound))
+                return
+            }
+            
+            guard let currentUser = Auth.auth().currentUser,
+                  let superAdminEmail = currentUser.email else {
+                promise(.failure(AuthError.userNotFound))
+                return
+            }
+            
+            print("🔐 Süper admin şifresi doğrulanıyor...")
+            let credential = EmailAuthProvider.credential(withEmail: superAdminEmail, password: superAdminPassword)
+            
+            // Süper admin şifresini doğrula
+            currentUser.reauthenticate(with: credential) { authResult, error in
+                if let error = error {
+                    print("❌ Şifre doğrulama hatası: \(error.localizedDescription)")
+                    promise(.failure(AuthError.invalidCredentials))
+                    return
+                }
+                
+                print("✅ Şifre doğrulandı, *ikincil uygulama* ile yeni admin oluşturuluyor...")
+                
+                // --- BAŞLANGIÇ: İkincil Firebase App Çözümü ---
+                
+                guard let options = FirebaseApp.app()?.options else {
+                    print("❌ Varsayılan Firebase app ayarları bulunamadı.")
+                    promise(.failure(AuthError.userCreationFailed))
+                    return
+                }
+                
+                let secondaryAppName = "AdminCreationApp-\(UUID().uuidString)"
+                FirebaseApp.configure(name: secondaryAppName, options: options)
+                
+                guard let secondaryApp = FirebaseApp.app(name: secondaryAppName) else {
+                    print("❌ İkincil Firebase app başlatılamadı.")
+                    promise(.failure(AuthError.userCreationFailed))
+                    return
+                }
+                
+                let secondaryAuth = Auth.auth(app: secondaryApp)
+                
+                secondaryAuth.createUser(withEmail: email, password: password) { authResult, error in
+                    
+                    secondaryApp.delete { _ in
+                        print("ℹ️ İkincil app silindi: \(secondaryAppName)")
+                    }
+                    
+                    if let error = error {
+                        print("❌ secondaryAuth.createUser hatası: \(error.localizedDescription)")
+                        promise(.failure(error))
+                        return
+                    }
+                    
+                    guard let newUser = authResult?.user else {
+                        print("❌ newUser nil")
+                        promise(.failure(AuthError.userCreationFailed))
+                        return
+                    }
+                    
+                    let newUserId = newUser.uid
+                    print("✅ Yeni Firebase Auth kullanıcısı oluşturuldu: \(newUserId)")
+                    
+                    let changeRequest = newUser.createProfileChangeRequest()
+                    changeRequest.displayName = displayName
+                    changeRequest.commitChanges { error in
+                        if let error = error {
+                            print("⚠️ Yeni kullanıcının Auth profili güncellenemedi: \(error)")
+                        } else {
+                            print("✅ Yeni kullanıcının Auth profili güncellendi")
+                        }
+                    }
+                    
+                    // --- Firestore'a Kaydetme (Süper Admin olarak) ---
+                    
+                    var adminUser = AdminUser(
+                        email: email,
+                        displayName: displayName,
+                        isSuperAdmin: newAdminIsSuperAdmin
+                    )
+                    adminUser.isApproved = true
+                    
+                    print("💾 Firestore'a kaydediliyor (Süper Admin yetkisiyle)...")
+                    
+                    self.saveAdminUserWithId(adminUser, userId: newUserId)
+                        .sink(
+                            receiveCompletion: { completion in
+                                if case .failure(let error) = completion {
+                                    print("❌ Firestore kayıt hatası: \(error.localizedDescription)")
+                                    promise(.failure(error))
+                                } else {
+                                    print("✅ Firestore'a kayıt tamamlandı.")
+                                    promise(.success(newUserId))
+                                }
+                            },
+                            receiveValue: { _ in
+                                // Completion'da handle ediliyor
+                            }
+                        )
+                        .store(in: &self.cancellables)
+                }
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// Admin kullanıcıyı belirli bir ID ile kaydet (Süper admin tarafından eklenen adminler için)
+    private func saveAdminUserWithId(_ adminUser: AdminUser, userId: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            let userData: [String: Any] = [
+                "email": adminUser.email,
+                "displayName": adminUser.displayName,
+                "createdAt": adminUser.createdAt,
+                "isApproved": adminUser.isApproved,
+                "isSuperAdmin": adminUser.isSuperAdmin
+            ]
+            
+            print("📝 Kayıt verileri: \(userData)")
+            
+            Firestore.firestore()
+                .collection("adminUsers")
+                .document(userId)
+                .setData(userData) { error in
+                    if let error = error {
+                        print("❌ Firestore setData hatası: \(error.localizedDescription)")
+                        promise(.failure(error))
+                    } else {
+                        print("✅ Firestore'a başarıyla kaydedildi: \(userId)")
+                        promise(.success(()))
+                    }
+                }
+        }.eraseToAnyPublisher()
+    }
+    
     /// Kullanıcı giriş işlemi
     /// - Parameters:
     ///   - email: E-posta adresi
     ///   - password: Şifre
     /// - Returns: Giriş sonucu publisher
     func signIn(email: String, password: String) -> AnyPublisher<Void, Error> {
-        authState = .loading
+        // Loading state'i ViewModel'de set edilecek
         
-        return Future<Void, Error> { [weak self] promise in
+        return Future<Void, Error> { promise in
             Auth.auth().signIn(withEmail: email, password: password) { authResult, error in
+                
                 if let error = error {
-                    DispatchQueue.main.async {
-                        self?.authState = .error(error.localizedDescription)
-                    }
+                    // Hata ViewModel'e gönderilecek, state'i değiştirme
                     promise(.failure(error))
                     return
                 }
@@ -366,7 +515,7 @@ enum AuthError: Error, LocalizedError {
         case .userNotFound:
             return "Kullanıcı bulunamadı"
         case .invalidCredentials:
-            return "Geçersiz kullanıcı bilgileri"
+            return "Geçersiz kullanıcı bilgileri veya şifre"
         case .networkError:
             return "Ağ bağlantı hatası"
         case .userNotApproved:

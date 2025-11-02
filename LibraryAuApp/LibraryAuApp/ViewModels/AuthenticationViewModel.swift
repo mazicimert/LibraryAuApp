@@ -85,7 +85,10 @@ class AuthenticationViewModel: ObservableObject {
     private func handleAuthStateChange(_ state: AuthState) {
         switch state {
         case .error(let message):
-            showAlert(title: "Hata", message: message)
+            // SADECE beklenmeyen sistem hataları için kullan
+            // Giriş/kayıt hataları zaten handleLoginError/handleRegisterError'da işleniyor
+            print("⚠️ Auth State Error: \(message)")
+            // Bu durumda loading'i durdur ama alert gösterme (çünkü zaten handle edildi)
             isLoginLoading = false
             isRegisterLoading = false
             
@@ -100,10 +103,7 @@ class AuthenticationViewModel: ObservableObject {
         case .pendingApproval:
             isRegisterLoading = false
             isLoginLoading = false
-            showAlert(
-                title: "Onay Bekleniyor",
-                message: "Hesabınız süper admin tarafından onaylanmayı bekliyor."
-            )
+            // Onay bekleniyor mesajı kayıt başarısında gösterilecek
             
         case .signedOut:
             isLoginLoading = false
@@ -126,37 +126,54 @@ extension AuthenticationViewModel {
             return
         }
         
-        guard isLoginFormValid else {
-            showAlert(title: "Form Hatası", message: "Lütfen geçerli e-posta ve şifre giriniz")
+        let trimmedEmail = loginEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        let password = loginPassword
+        
+        guard !trimmedEmail.isEmpty, !password.isEmpty else {
+            showAlert(title: "Form Hatası", message: "E-posta ve şifre boş olamaz")
             return
         }
         
+        // 4. Kırpılmış e-postanın geçerliliğini kontrol et
+        guard authService.isValidEmail(trimmedEmail) else {
+            showAlert(title: "Form Hatası", message: "Lütfen geçerli bir e-posta adresi giriniz")
+            return
+        }
+        
+        // DEBUG: Ne gönderiyoruz kontrolüü
+        print("📧 Giriş Denemesi:")
+        print("  - Email: '\(trimmedEmail)' (uzunluk: \(trimmedEmail.count))")
+        print("  - Şifre uzunluğu: \(password.count)") // Kırpılmamış uzunluk
+        print("  - Email geçerli mi: \(authService.isValidEmail(trimmedEmail))")
+        
         isLoginLoading = true
         
-        authService.signIn(
-            email: loginEmail.trimmingCharacters(in: .whitespacesAndNewlines),
-            password: loginPassword
-        )
-        .receive(on: DispatchQueue.main)
-        .sink(
-            receiveCompletion: { [weak self] completion in
-                if case .failure(let error) = completion {
-                    self?.handleLoginError(error)
+        authService.signIn(email: trimmedEmail,password: password)
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    if case .failure(let error) = completion {
+                        self?.handleLoginError(error)
+                    }
+                    // Başarı durumu authStateListener tarafından handle edilecek
+                },
+                receiveValue: { _ in
+                    // Giriş başarılı - AuthState listener handle edecek
+                    print("✅ Giriş başarılı, auth state listener devreye girecek")
                 }
-            },
-            receiveValue: { [weak self] _ in
-                // Başarılı giriş - AuthState listener handle edecek
-                self?.isLoginLoading = false
-            }
-        )
-        .store(in: &cancellables)
+            )
+            .store(in: &cancellables)
     }
     
     /// Login form validasyonu
     var isLoginFormValid: Bool {
-        return !loginEmail.isEmpty &&
+        
+        let trimmedEmail = loginEmail.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        return !trimmedEmail.isEmpty &&
                !loginPassword.isEmpty &&
-               authService.isValidEmail(loginEmail) &&
+               authService.isValidEmail(trimmedEmail) &&
                loginPassword.count >= 6
     }
     
@@ -170,6 +187,8 @@ extension AuthenticationViewModel {
         isLoginLoading = false
         let errorMessage = mapAuthError(error)
         showAlert(title: "Giriş Hatası", message: errorMessage)
+        
+        print("❌ Giriş hatası: \(errorMessage)")
     }
 }
 
@@ -201,6 +220,7 @@ extension AuthenticationViewModel {
                 if case .failure(let error) = completion {
                     self?.handleRegisterError(error)
                 }
+                // Başarı durumu authStateListener tarafından handle edilecek
             },
             receiveValue: { [weak self] _ in
                 self?.handleRegisterSuccess()
@@ -261,16 +281,23 @@ extension AuthenticationViewModel {
     private func handleRegisterSuccess() {
         isRegisterLoading = false
         clearRegisterForm()
-        showAlert(
-            title: "Kayıt Başarılı",
-            message: "Hesabınız oluşturuldu. Süper admin onayı sonrasında giriş yapabileceksiniz."
-        )
+        
+        DispatchQueue.main.async {
+            self.showAlert(
+                title: "Kayıt Başarılı",
+                message: "Hesabınız oluşturuldu. Süper admin onayı sonrasında giriş yapabileceksiniz."
+            )
+        }
     }
     
     private func handleRegisterError(_ error: Error) {
         isRegisterLoading = false
         let errorMessage = mapAuthError(error)
-        showAlert(title: "Kayıt Hatası", message: errorMessage)
+        print("❌ Kayıt hatası: \(errorMessage)")
+        
+        DispatchQueue.main.async {
+            self.showAlert(title: "Kayıt Hatası", message: errorMessage)
+        }
     }
 }
 
@@ -352,27 +379,69 @@ extension AuthenticationViewModel {
     
     /// Firebase Auth hatalarını kullanıcı dostu mesajlara çevir
     private func mapAuthError(_ error: Error) -> String {
-        let errorCode = (error as NSError).code
+        let nsError = error as NSError
+        let errorCode = nsError.code
         
+        // Debug için hata detaylarını yazdır
+        print("🔍 Auth Hatası - Kod: \(errorCode), Domain: \(nsError.domain)")
+        print("🔍 Hata Mesajı: \(nsError.localizedDescription)")
+        if let userInfo = nsError.userInfo as? [String: Any] {
+            print("🔍 UserInfo: \(userInfo)")
+        }
+        
+        // Firebase Auth hata kodları (güncel)
         switch errorCode {
-        case 17011: // FIRAuthErrorCodeUserNotFound
-            return "Bu e-posta adresi ile kayıtlı kullanıcı bulunamadı"
-        case 17009: // FIRAuthErrorCodeWrongPassword
-            return "Yanlış şifre girdiniz"
-        case 17020: // FIRAuthErrorCodeNetworkError
-            return "Ağ bağlantısı hatası. Lütfen internetinizi kontrol edin"
-        case 17010: // FIRAuthErrorCodeInvalidEmail
-            return "Geçersiz e-posta adresi"
-        case 17026: // FIRAuthErrorCodeEmailAlreadyInUse
-            return "Bu e-posta adresi zaten kullanımda"
-        case 17007: // FIRAuthErrorCodeWeakPassword
-            return "Şifre çok zayıf. Daha güçlü bir şifre seçin"
-        case 17012: // FIRAuthErrorCodeUserDisabled
+            
+            // --- GÜVENLİK BİRLEŞTİRMESİ ---
+            // Firebase, güvenlik nedeniyle (User Enumeration Attack) artık
+            // "kullanıcı bulunamadı" veya "şifre yanlış" demez.
+            // Hepsi "INVALID_CREDENTIAL" olarak döner.
+        case 17004, 17008, 17009: // ERROR_INVALID_CREDENTIAL, ERROR_USER_NOT_FOUND, ERROR_WRONG_PASSWORD
+            return "E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin"
+            
+        case 17005: // ERROR_INVALID_EMAIL (yanlış format)
+            return "Geçersiz e-posta adresi formatı"
+            
+        case 17011: // ERROR_USER_DISABLED
             return "Bu hesap devre dışı bırakılmış"
-        case 17999: // FIRAuthErrorCodeTooManyRequests
+            
+        case 17026: // ERROR_WEAK_PASSWORD
+            return "Şifre çok zayıf. En az 6 karakter, harf ve rakam içermelidir"
+            
+        case 17007: // ERROR_EMAIL_ALREADY_IN_USE
+            return "Bu e-posta adresi zaten kullanımda"
+            
+        case 17020: // ERROR_NETWORK_REQUEST_FAILED
+            return "Ağ bağlantısı hatası. Lütfen internetinizi kontrol edin"
+            
+        case 17999, 17010: // ERROR_TOO_MANY_REQUESTS
             return "Çok fazla başarısız deneme. Lütfen daha sonra tekrar deneyin"
+            
+        case 17012: // ERROR_REQUIRES_RECENT_LOGIN
+            return "Bu işlem için yeniden giriş yapmanız gerekiyor"
+            
+        case 17006: // ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL
+            return "Bu hesap farklı bir giriş yöntemi kullanıyor"
+            
         default:
-            return error.localizedDescription
+            // Bilinmeyen hatalar için domain kontrolü
+            if nsError.domain == "FIRAuthErrorDomain" {
+                // Firebase Auth hatası ama bilinmeyen kod
+                let errorMessage = nsError.localizedDescription
+                print("⚠️ Bilinmeyen Firebase Auth hatası (kod: \(errorCode))")
+                
+                // Hata mesajından ipucu al
+                let lowercased = errorMessage.lowercased()
+                if lowercased.contains("network") {
+                    return "Ağ bağlantı hatası"
+                }
+                
+                return "Giriş başarısız. Lütfen bilgilerinizi kontrol edin"
+            }
+            
+            // Firebase dışı hata
+            print("⚠️ Firebase dışı hata: \(nsError.domain), kod: \(errorCode)")
+            return "Bir hata oluştu. Lütfen tekrar deneyin"
         }
     }
 }

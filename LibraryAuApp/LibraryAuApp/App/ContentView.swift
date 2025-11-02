@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-
-
 // MARK: - ContentView
 // Ana içerik view - Auth durumuna göre ekranları gösterir
 struct ContentView: View {
@@ -62,10 +60,15 @@ struct ContentView: View {
             }
             
         case .error(let message):
+            // SADECE kritik sistem hataları için ErrorView göster
+            // Giriş/kayıt hataları ViewModel'de alert ile gösterilir
             ErrorView(message: message) {
-                // Hata durumunda tekrar giriş ekranına yönlendir
+                // Hata durumunda auth state'i sıfırla
                 Task {
-                    authService.authState = .idle
+                    await MainActor.run {
+                        // Auth state'i signedOut'a çek
+                        authService.authState = .signedOut
+                    }
                 }
             }
         }
