@@ -295,64 +295,6 @@ struct CategoryFilterChip: View {
     }
 }
 
-// MARK: - BarcodeScannerSheet
-// Barkod tarama ekranı (placeholder)
-struct BarcodeScannerSheet: View {
-    let onBarcodeScanned: (String) -> Void
-    @Environment(\.dismiss) var dismiss
-    
-    var body: some View {
-        NavigationView {
-            VStack(spacing: 24) {
-                Image(systemName: "barcode.viewfinder")
-                    .font(.system(size: 80))
-                    .foregroundColor(.ankaraBlue)
-                
-                Text("Barkod Tarayıcı")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                
-                Text("Bu özellik yakında aktif olacak")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                
-                Spacer()
-                
-                // Demo amaçlı manuel barkod girişi
-                VStack(spacing: 16) {
-                    Text("Test için barkod giriniz:")
-                        .font(.headline)
-                    
-                    Button("978-605-9129-68-8") {
-                        onBarcodeScanned("978-605-9129-68-8")
-                        dismiss()
-                    }
-                    .buttonStyle(.bordered)
-                    
-                    Button("LIB001001") {
-                        onBarcodeScanned("LIB001001")
-                        dismiss()
-                    }
-                    .buttonStyle(.bordered)
-                }
-                .padding()
-                
-                Spacer()
-            }
-            .padding()
-            .navigationTitle("Barkod Tara")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Kapat") {
-                        dismiss()
-                    }
-                }
-            }
-        }
-    }
-}
-
 // MARK: - Preview
 struct BookListView_Previews: PreviewProvider {
     static var previews: some View {

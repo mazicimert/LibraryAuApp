@@ -16,6 +16,8 @@ struct AddBookView: View {
     @Environment(\.dismiss) var dismiss
     @State private var initialCopyCount = 1
     @State private var showAdvancedOptions = false
+    @State private var showBarcodeScanner = false
+
     
     // MARK: - Body
     var body: some View {
@@ -84,6 +86,13 @@ struct AddBookView: View {
                     }
                 }
             )
+            .sheet(isPresented: $showBarcodeScanner) {
+                BarcodeScannerView { barcode in
+                    // Okunan barkodu ISBN alanına yaz
+                    viewModel.newBookISBN = barcode
+                    showBarcodeScanner = false
+                }
+            }
         }
     }
     
@@ -101,8 +110,23 @@ struct AddBookView: View {
             TextField("Yazar *", text: $viewModel.newBookAuthor)
                 .autocapitalization(.words)
             
-            TextField("ISBN *", text: $viewModel.newBookISBN)
-                .keyboardType(.numbersAndPunctuation)
+            // ISBN alanı(barcode tarama ekranı da var)
+            HStack(spacing: 12) {
+                TextField("ISBN *", text: $viewModel.newBookISBN)
+                    .keyboardType(.numbersAndPunctuation)
+                
+                // Barkod tarama butonu
+                Button(action: {
+                    showBarcodeScanner = true
+                }) {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.title3)
+                        .foregroundColor(.ankaraLightBlue)
+                        .frame(width: 44, height: 44)
+                        .background(Color.ankaraLightBlue.opacity(0.1))
+                        .clipShape(Circle())
+                }
+            }
             
             TextField("Yayınevi *", text: $viewModel.newBookPublisher)
                 .autocapitalization(.words)

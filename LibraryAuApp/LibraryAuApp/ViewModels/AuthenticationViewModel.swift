@@ -385,9 +385,8 @@ extension AuthenticationViewModel {
         // Debug için hata detaylarını yazdır
         print("🔍 Auth Hatası - Kod: \(errorCode), Domain: \(nsError.domain)")
         print("🔍 Hata Mesajı: \(nsError.localizedDescription)")
-        if let userInfo = nsError.userInfo as? [String: Any] {
-            print("🔍 UserInfo: \(userInfo)")
-        }
+        print("🔍 UserInfo: \(nsError.userInfo)")
+
         
         // Firebase Auth hata kodları (güncel)
         switch errorCode {

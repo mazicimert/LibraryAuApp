@@ -353,22 +353,24 @@ extension AdminViewModel {
                 }
             },
             receiveValue: { [weak self] newAdminId in
+                guard let self = self else { return }
+
                 // Başarılı ekleme - yeni admin ID'si alındı
-                let adminDisplayName = self?.newAdminDisplayName.trimmed ?? ""
-                let adminType = self?.newAdminIsSuperAdmin == true ? "Süper Admin" : "Admin"
-                
-                self?.clearAddAdminForm()
-                self?.showAddAdminSheet = false
+                let adminDisplayName = self.newAdminDisplayName.trimmed
+                let adminType = self.newAdminIsSuperAdmin ? "Süper Admin" : "Admin"
+
+                self.clearAddAdminForm()
+                self.showAddAdminSheet = false
                 
                 // Liste güncellenene kadar kısa bir gecikme (Firebase senkronizasyonu için)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    self?.loadAdminUsers() // Listeyi yenile
+                    self.loadAdminUsers() // Listeyi yenile
                     
                     // Alert göster (UI hazır olduktan sonra)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        self?.showAlert(
+                        self.showAlert(
                             title: "Ekleme Başarılı",
-                            message: "Yeni \(adminType) başarıyla eklendi ve otomatik olarak onaylandı"
+                            message: "\(adminDisplayName) (\(adminType)) başarıyla eklendi..."
                         )
                     }
                 }

@@ -136,10 +136,6 @@ struct ProfileView: View {
         .background(Color.gray.opacity(0.05))
         .cornerRadius(10)
     }
-    
-    
-    
-    
 }
 
 
