@@ -707,7 +707,6 @@ struct BarcodeScannerSheet: View {
     var body: some View {
         BarcodeScannerView { barcode in
             onBarcodeScanned(barcode)
-            dismiss()
         }
     }
 }

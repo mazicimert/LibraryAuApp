@@ -102,6 +102,7 @@ struct StudentListView: View {
                 
                 TextField("Öğrenci ara (ad, soyad, numara)...", text: $viewModel.searchText)
                     .textFieldStyle(PlainTextFieldStyle())
+
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -152,21 +153,31 @@ struct StudentListView: View {
                     viewModel.openAddStudentForm()
                 }
             } else {
-                List {
-                    ForEach(viewModel.filteredStudents) { student in
-                        StudentRowView(
-                            student: student,
-                            onTap: {
-                                selectedStudentForDetail = student
-                            },
-                            onDelete: {
-                                confirmDeleteStudent(student)
-                            },
-                            canDelete: viewModel.canAddStudents
-                        )
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ForEach(viewModel.filteredStudents) { student in
+                            StudentRowView(
+                                student: student,
+                                onTap: {
+                                    selectedStudentForDetail = student
+                                },
+                                onDelete: {
+                                    confirmDeleteStudent(student)
+                                },
+                                canDelete: viewModel.canAddStudents
+                            )
+                            
+                            if student.id != viewModel.filteredStudents.last?.id {
+                                Divider()
+                                    .background(Color.gray.opacity(0.3))
+                                    .padding(.horizontal)
+                            }
+                        }
                     }
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
                 }
-                .listStyle(PlainListStyle())
             }
         }
     }
@@ -188,68 +199,79 @@ struct StudentRowView: View {
     var body: some View {
         HStack {
             // Öğrenci avatarı
-            VStack {
-                ZStack {
-                    Circle()
-                        .fill(Color.ankaraGold.opacity(0.2))
-                        .frame(width: 50, height: 50)
-                    
-                    Text(student.name.prefix(1).uppercased())
-                        .font(.title2)
-                        .fontWeight(.bold)
-                        .foregroundColor(.ankaraGold)
-                }
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [Color.ankaraSuccess, Color.ankaraSuccess.opacity(0.7)]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 60, height: 60)
+                    .shadow(color: Color.ankaraGold.opacity(0.3), radius: 4, x: 0, y: 2)
                 
-                Spacer()
+                Text(student.name.prefix(1).uppercased())
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.white)
             }
             
             // Öğrenci bilgileri
             VStack(alignment: .leading, spacing: 6) {
                 Text(student.fullName)
-                    .font(.headline)
-                    .lineLimit(1)
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(2)
+                    .foregroundColor(.primary)
                 
-                HStack {
+                HStack(spacing: 4) {
                     Image(systemName: "number")
-                        .foregroundColor(.ankaraLightBlue)
-                        .font(.caption)
-                    
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(student.studentNumber)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
                 }
                 
-                HStack {
-                    Image(systemName: "phone")
-                        .foregroundColor(.ankaraSuccess)
-                        .font(.caption)
-                    
+                HStack(spacing: 4) {
+                    Image(systemName: "phone.fill")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(student.phoneNumber)
                         .font(.caption)
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
                 }
             }
             
             Spacer()
             
-            // Sağ taraf aksiyonlar
-            VStack(spacing: 8) {
+            VStack(spacing: 12) {
                 Button(action: onTap) {
-                    Image(systemName: "info.circle")
-                        .font(.title3)
+                    Image(systemName: "chevron.right")
+                        .font(.body)
                         .foregroundColor(.ankaraLightBlue)
+                        .frame(width: 32, height: 32)
+                        .background(Color.ankaraLightBlue.opacity(0.1))
+                        .cornerRadius(8)
                 }
                 
                 if canDelete {
                     Button(action: onDelete) {
-                        Image(systemName: "trash")
-                            .font(.title3)
-                            .foregroundColor(.ankaraDanger)
+                        Image(systemName: "trash.fill")
+                            .font(.body)
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.ankaraDanger)
+                            .cornerRadius(8)
                     }
                 }
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
     }

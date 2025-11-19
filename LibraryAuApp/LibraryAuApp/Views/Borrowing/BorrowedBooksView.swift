@@ -307,8 +307,7 @@ struct BorrowedBooksView: View {
         showingMostBorrowedSheet = true
     }
 }
-
-// MARK: - Enhanced FilterChip
+// MARK: - FilterChip
 struct FilterChip: View {
     let title: String
     let icon: String
@@ -316,30 +315,84 @@ struct FilterChip: View {
     let count: Int?
     let onTap: () -> Void
     
+    @State private var isPressed = false
+    
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.caption)
-            
-            Text(title)
-                .font(.caption)
-            
-            if let count = count {
-                Text("(\(String(count)))")
-                    .font(.caption2)
-                    .opacity(0.8)
+        Button(action: {
+            // Haptic feedback
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            onTap()
+        }) {
+            HStack(spacing: 6) {
+                // Icon
+                Image(systemName: icon)
+                    .font(.caption)
+                
+                // Title
+                Text(title)
+                    .font(.system(size: 14, weight: isSelected ? .semibold : .medium))
+                
+                // Count badge (opsiyonel)
+                if let count = count {
+                    Text("(\(count))")
+                        .font(.caption2)
+                        .opacity(isSelected ? 1.0 : 0.8)
+                }
+                
+                // Seçili ise check icon göster
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.caption2)
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(
+                Group {
+                    if isSelected {
+                        // Gradient background for selected state
+                        LinearGradient(
+                            gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    } else {
+                        // Subtle background for unselected state
+                        Color(.systemGray6)
+                    }
+                }
+            )
+            .foregroundColor(isSelected ? .white : .primary)
+            .cornerRadius(20)
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(
+                        isSelected ? Color.ankaraBlue.opacity(0.3) : Color.clear,
+                        lineWidth: 2
+                    )
+            )
+            .shadow(
+                color: isSelected ? Color.ankaraBlue.opacity(0.3) : Color.black.opacity(0.05),
+                radius: isSelected ? 6 : 2,
+                x: 0,
+                y: isSelected ? 3 : 1
+            )
+            .scaleEffect(isPressed ? 0.95 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
+            .animation(.easeInOut(duration: 0.1), value: isPressed)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(isSelected ? Color.blue : Color.gray.opacity(0.2))
-        .foregroundColor(isSelected ? .white : .primary)
-        .cornerRadius(16)
-        .contentShape(Rectangle()) // tıklama alanının net tanımı
-        .onTapGesture {
-            onTap() // direkt gestureladık
-        }
-        
+        .buttonStyle(PlainButtonStyle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    isPressed = true
+                }
+                .onEnded { _ in
+                    isPressed = false
+                }
+        )
     }
 }
 

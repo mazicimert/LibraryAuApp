@@ -111,6 +111,8 @@ struct StatCard: View {
     }
 }
 
+
+
 // MARK: - CustomButton
 // Özelleştirilebilir buton
 struct CustomButton: View {

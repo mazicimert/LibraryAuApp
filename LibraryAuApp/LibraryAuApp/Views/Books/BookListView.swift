@@ -92,7 +92,7 @@ struct BookListView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color.ankaraSectionBackground)
+                .background(Color(.systemGray6))
                 .cornerRadius(10)
                 
                 if !viewModel.searchText.isEmpty {
@@ -157,21 +157,32 @@ struct BookListView: View {
                     viewModel.openAddBookForm()
                 }
             } else {
-                List {
-                    ForEach(viewModel.filteredBooks) { book in
-                        BookRowView(
-                            book: book,
-                            onTap: {
-                                selectedBookForDetail = book
-                            },
-                            onDelete: {
-                                viewModel.deleteBook(book)
-                            },
-                            canDelete: viewModel.canAddBooks
-                        )
+                ScrollView {
+                    LazyVStack(spacing: 12) {
+                        ForEach(viewModel.filteredBooks) { book in
+                            BookRowView(
+                                book: book,
+                                onTap: {
+                                    selectedBookForDetail = book
+                                },
+                                onDelete: {
+                                    viewModel.deleteBook(book)
+                                },
+                                canDelete: viewModel.canAddBooks
+                            )
+                            
+                            // Ayırıcı çizgi - son kitapta göstermiyoruz...
+                            if book.id != viewModel.filteredBooks.last?.id {
+                                Divider()
+                                    .background(Color.gray.opacity(0.3))
+                                    .padding(.horizontal)
+                            }
+                        }
                     }
+                    .padding(.horizontal)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
                 }
-                .listStyle(PlainListStyle())
             }
         }
     }
@@ -210,90 +221,168 @@ struct BookRowView: View {
     let canDelete: Bool
     
     var body: some View {
-        
-        HStack {
-            // Kitap ikonu
-            VStack {
-                Image(systemName: "book.fill")
-                    .font(.title2)
-                    .foregroundColor(.ankaraBlue)
-                    .frame(width: 40, height: 40)
-                    .background(Color.ankaraBlue.opacity(0.2))
-                    .cornerRadius(8)
-                
-                Spacer()
-            }
+        HStack(spacing: 12) {
+            // Kitap ikonu - Daha büyük ve modern
+            Image(systemName: "book.fill")
+                .font(.title)
+                .foregroundColor(.white)
+                .frame(width: 60, height: 60)
+                .background(
+                    LinearGradient(
+                        gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(12)
+                .shadow(color: Color.ankaraBlue.opacity(0.3), radius: 4, x: 0, y: 2)
             
             // Kitap bilgileri
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(book.title)
-                    .font(.headline)
+                    .font(.system(size: 16, weight: .semibold))
                     .lineLimit(2)
+                    .foregroundColor(.primary)
                 
-                Text("Yazar: \(book.author)")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                HStack(spacing: 4) {
+                    Image(systemName: "person.fill")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                    Text(book.author)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
                 
-                Text("Yayınevi: \(book.publisher)")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                HStack(spacing: 4) {
+                    Image(systemName: "building.2.fill")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                    Text(book.publisher)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
                 
                 if !book.category.isEmpty {
                     Text(book.category)
                         .font(.caption)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(Color.ankaraLightBlue.opacity(0.1))
-                        .cornerRadius(4)
+                        .fontWeight(.medium)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(Color.ankaraLightBlue.opacity(0.15))
                         .foregroundColor(.ankaraLightBlue)
+                        .cornerRadius(8)
                 }
             }
             
             Spacer()
             
-            // Sağ taraf butonları
-            VStack {
+            // Sağ taraf butonları - Daha kompakt
+            VStack(spacing: 12) {
                 Button(action: onTap) {
-                    Image(systemName: "info.circle")
-                        .font(.title3)
+                    Image(systemName: "chevron.right")
+                        .font(.body)
                         .foregroundColor(.ankaraLightBlue)
+                        .frame(width: 32, height: 32)
+                        .background(Color.ankaraLightBlue.opacity(0.1))
+                        .cornerRadius(8)
                 }
                 
                 if canDelete {
                     Button(action: onDelete) {
-                        Image(systemName: "trash")
-                            .font(.title3)
-                            .foregroundColor(.ankaraDanger)
+                        Image(systemName: "trash.fill")
+                            .font(.body)
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.ankaraDanger)
+                            .cornerRadius(8)
                     }
-                    .padding(.top, 8)
                 }
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
     }
 }
 
 // MARK: - CategoryFilterChip
-// Kategori filtre chip'i
 struct CategoryFilterChip: View {
     let category: String
     let isSelected: Bool
     let onTap: () -> Void
     
+    @State private var isPressed = false
+    
     var body: some View {
-        Button(action: onTap) {
-            Text(category)
-                .font(.caption)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(isSelected ? Color.ankaraBlue : Color.gray.opacity(0.2))
-                .foregroundColor(isSelected ? .white : .primary)
-                .cornerRadius(16)
+        Button(action: {
+            // Haptic feedback
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            onTap()
+        }) {
+            HStack(spacing: 6) {
+                // Seçili ise check icon göster
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.caption)
+                        .transition(.scale.combined(with: .opacity))
+                }
+                
+                Text(category)
+                    .font(.system(size: 14, weight: isSelected ? .semibold : .medium))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(
+                Group {
+                    if isSelected {
+                        LinearGradient(
+                            gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    } else {
+                        Color(.systemGray6)
+                    }
+                }
+            )
+            .foregroundColor(isSelected ? .white : .primary)
+            .cornerRadius(20)
+            .overlay(
+                RoundedRectangle(cornerRadius: 20)
+                    .stroke(
+                        isSelected ? Color.ankaraBlue.opacity(0.3) : Color.clear,
+                        lineWidth: 2
+                    )
+            )
+            .shadow(
+                color: isSelected ? Color.ankaraBlue.opacity(0.3) : Color.black.opacity(0.05),
+                radius: isSelected ? 6 : 2,
+                x: 0,
+                y: isSelected ? 3 : 1
+            )
+            .scaleEffect(isPressed ? 0.95 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
+            .animation(.easeInOut(duration: 0.1), value: isPressed)
         }
+        .buttonStyle(PlainButtonStyle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    isPressed = true
+                }
+                .onEnded { _ in
+                    isPressed = false
+                }
+        )
     }
 }
+
 
 // MARK: - Preview
 struct BookListView_Previews: PreviewProvider {

@@ -104,6 +104,7 @@ class BorrowingViewModel: ObservableObject {
         
         // Filter option değişikliklerini dinle
         $filterOption
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.filterBorrowedBooks()
             }

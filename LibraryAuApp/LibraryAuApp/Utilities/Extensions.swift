@@ -59,6 +59,8 @@ extension String {
         let padding = String(repeating: character, count: max(0, length - count))
         return padding + self
     }
+    
+    
 }
 
 // MARK: - Date Extensions

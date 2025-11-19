@@ -88,9 +88,16 @@ struct AddBookView: View {
             )
             .sheet(isPresented: $showBarcodeScanner) {
                 BarcodeScannerView { barcode in
-                    // Okunan barkodu ISBN alanına yaz
+                    // ISBN'i kaydet
                     viewModel.newBookISBN = barcode
                     showBarcodeScanner = false
+                    
+                    // Haptic feedback
+                    let generator = UINotificationFeedbackGenerator()
+                    generator.notificationOccurred(.success)
+                    
+                    // Otomatik kitap bilgisi çek
+                    viewModel.fetchBookInfoFromISBN(barcode)
                 }
             }
         }
@@ -104,30 +111,79 @@ struct AddBookView: View {
             .padding(.top , 8)
                 
         ) {
+            // TITLE
             TextField("Kitap Adı *", text: $viewModel.newBookTitle)
                 .autocapitalization(.words)
             
+            // AUTHOR
             TextField("Yazar *", text: $viewModel.newBookAuthor)
                 .autocapitalization(.words)
             
-            // ISBN alanı(barcode tarama ekranı da var)
-            HStack(spacing: 12) {
-                TextField("ISBN *", text: $viewModel.newBookISBN)
-                    .keyboardType(.numbersAndPunctuation)
+            // ISBN
+            VStack(spacing: 8) {
+                HStack {
+                    TextField("ISBN *", text: $viewModel.newBookISBN)
+                        .keyboardType(.numbersAndPunctuation)
+                        .disabled(viewModel.isFetchingBookInfo) // Bilgi çekilirken devre dışı
+                        .onChange(of: viewModel.newBookISBN) { newValue,oldValue in
+                            // Debounce ile sadece kullanıcı yazmayı bitirdiğinde çek
+                            let cleanISBN = newValue.replacingOccurrences(of: "-", with: "")
+                            if cleanISBN.count == 13 || cleanISBN.count == 10 {
+                                // 1 saniye bekle, sonra çek
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                                    if viewModel.newBookISBN == newValue &&
+                                        viewModel.newBookTitle.isEmpty {
+                                        viewModel.fetchBookInfoFromISBN(newValue)
+                                    }
+                                }
+                            }
+                        }
+                    
+                    // Barkod tarama butonu
+                    Button(action: {
+                        showBarcodeScanner = true
+                    }) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "barcode.viewfinder")
+                            Text("Tara")
+                                .font(.caption)
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(Color.ankaraLightBlue)
+                        .cornerRadius(8)
+                    }
+                    .disabled(viewModel.isFetchingBookInfo)
+                }
                 
-                // Barkod tarama butonu
-                Button(action: {
-                    showBarcodeScanner = true
-                }) {
-                    Image(systemName: "barcode.viewfinder")
-                        .font(.title3)
-                        .foregroundColor(.ankaraLightBlue)
-                        .frame(width: 44, height: 44)
-                        .background(Color.ankaraLightBlue.opacity(0.1))
-                        .clipShape(Circle())
+                // Loading indicator
+                if viewModel.isFetchingBookInfo {
+                    HStack {
+                        ProgressView()
+                            .scaleEffect(0.8)
+                        Text("Kitap bilgileri çekiliyor...")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                
+                // ISBN formatı göster
+                else if !viewModel.newBookISBN.isEmpty && BarcodeGenerator.isValidBarcode(viewModel.newBookISBN) {
+                    HStack {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                            .font(.caption)
+                        Text("Geçerli ISBN formatı")
+                            .font(.caption)
+                            .foregroundColor(.green)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             
+            // PUBLISHER
             TextField("Yayınevi *", text: $viewModel.newBookPublisher)
                 .autocapitalization(.words)
         }

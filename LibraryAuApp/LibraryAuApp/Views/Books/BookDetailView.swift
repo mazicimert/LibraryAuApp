@@ -19,22 +19,29 @@ struct BookDetailView: View {
     @Environment(\.dismiss) var dismiss
     @State private var showAddCopySheet = false
     
+    @State private var isDescriptionExpanded: Bool = false
+    @State private var isTitleExpanded: Bool = false
+    
     // MARK: - Body
     var body: some View {
         NavigationView {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    // Kitap Genel Bilgileri
-                    bookInfoSection
+                VStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        // Kitap Genel Bilgileri
+                        bookInfoSection
+                        
+                        Divider()
+                    }
+                    .padding([.horizontal, .top])
                     
-                    Divider()
-                    
-                    // Fiziksel Kopyalar Bölümü
-                    bookCopiesSection
-                    
-                    Spacer()
+                    VStack(alignment: .leading, spacing: 16) {
+                        bookCopiesSection
+                        
+                        Spacer(minLength: 20)
+                    }
+                    .padding([.horizontal, .bottom])
                 }
-                .padding()
             }
             .ankaraBackground()
             .navigationTitle("Kitap Detayı")
@@ -84,7 +91,21 @@ struct BookDetailView: View {
                 Text(bookTemplate.title)
                     .font(.largeTitle)
                     .fontWeight(.bold)
-                    .lineLimit(3)
+                    .lineLimit(isTitleExpanded ? nil : 3)
+                
+                if bookTemplate.title.count > 30 {
+                    Button(action: {
+                        withAnimation(.easeInOut) {
+                            isTitleExpanded.toggle()
+                        }
+                    }) {
+                        Text(isTitleExpanded ? "Daha Az Göster" : "Devamını Gör")
+                            .font(.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(.ankaraLightBlue)
+                    }
+                    .padding(.bottom, 8)
+                }
                 
                 Text("Yazar: \(bookTemplate.author)")
                     .font(.title3)
@@ -134,9 +155,31 @@ struct BookDetailView: View {
                     Text("Açıklama")
                         .font(.headline)
                     
+                    // MARK: - Açıklama Metni (Değişiklik burada yapıldı)
                     Text(bookTemplate.description)
                         .font(.body)
-                        .lineLimit(nil)
+                    // Metin genişletilmediyse, 5 satır ile sınırla.
+                        .lineLimit(isDescriptionExpanded ? nil : 5)
+                    
+                    // "Devamını Gör" / "Daha Az Göster" Butonu
+                    Button(action: {
+                        withAnimation(.easeInOut) {
+                            isDescriptionExpanded.toggle()
+                        }
+                    }) {
+                        Text(isDescriptionExpanded ? "Daha Az Göster" : "Devamını Gör")
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundColor(.ankaraLightBlue)
+                    }
+                    
+                    .opacity(bookTemplate.description.count > 150 ? 1 : 0) // Örn. 150 karakterden fazlaysa göster
+                }
+                .onTapGesture {
+                    // Metne tıklayarak genişletme
+                    withAnimation(.easeInOut) {
+                        isDescriptionExpanded.toggle()
+                    }
                 }
             }
         }

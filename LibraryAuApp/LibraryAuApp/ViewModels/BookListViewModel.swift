@@ -26,8 +26,10 @@ class BookListViewModel: ObservableObject {
     @Published var alertMessage = ""
     @Published var alertTitle = ""
     
+    
     // Add book properties
     @Published var showAddBookSheet = false
+    @Published var isFetchingBookInfo = false
     @Published var newBookTitle = ""
     @Published var newBookAuthor = ""
     @Published var newBookISBN = ""
@@ -43,6 +45,7 @@ class BookListViewModel: ObservableObject {
     private let firebaseService = FirebaseService.shared
     private let networkManager = NetworkManager.shared
     private let authService = AuthenticationService.shared
+    private let isbnService = ISBNLookupService.shared
     private var cancellables = Set<AnyCancellable>()
     
     // MARK: - Computed Properties
@@ -99,6 +102,7 @@ class BookListViewModel: ObservableObject {
         
         // Category değişikliklerini dinle
         $selectedCategory
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.filterBooks()
             }
@@ -155,8 +159,6 @@ extension BookListViewModel {
             )
             .store(in: &cancellables)
     }
-    
-    
     /// Kitapları yenile
     func refreshBooks() {
         loadBooks()
@@ -201,10 +203,80 @@ extension BookListViewModel {
     }
 }
 
+// MARK: - ISBN Lookup
+extension BookListViewModel {
+    
+    /// ISBN'den kitap bilgilerini otomatik çek
+    func fetchBookInfoFromISBN(_ isbn: String) {
+        guard !isbn.isEmpty else { return }
+        
+        // Sadece geçerli ISBN formatları için çalış
+        let cleanISBN = isbn.replacingOccurrences(of: "-", with: "")
+        guard cleanISBN.count == 13 || cleanISBN.count == 10 else {
+            print("⚠️ Geçersiz ISBN formatı, bilgi çekilmedi")
+            return
+        }
+        
+        print("📖 ISBN bilgisi çekiliyor: \(isbn)")
+        isFetchingBookInfo = true
+        
+        isbnService.fetchBookInfo(isbn: isbn)
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isFetchingBookInfo = false
+                    
+                    if case .failure(let error) = completion {
+                        print("❌ ISBN bilgisi çekilemedi: \(error.localizedDescription)")
+                        // Kullanıcıya hata gösterme (sessiz kalabilir)
+                    }
+                },
+                receiveValue: { [weak self] bookInfo in
+                    guard let self = self, let info = bookInfo, info.isValid else {
+                        print("⚠️ Bu ISBN için kitap bilgisi bulunamadı")
+                        self?.showAlert(
+                            title: "Bilgi Bulunamadı",
+                            message: "Bu ISBN için otomatik kitap bilgisi bulunamadı. Lütfen manuel olarak girin."
+                        )
+                        return
+                    }
+                    
+                    // Bilgileri forma doldur
+                    if let title = info.title, self.newBookTitle.isEmpty {
+                        self.newBookTitle = title
+                    }
+                    
+                    if let author = info.author, self.newBookAuthor.isEmpty {
+                        self.newBookAuthor = author
+                    }
+                    
+                    if let publisher = info.publisher, self.newBookPublisher.isEmpty {
+                        self.newBookPublisher = publisher
+                    }
+                    
+                    if let description = info.description, self.newBookDescription.isEmpty {
+                        self.newBookDescription = description
+                    }
+                    
+                    if let category = info.category, self.newBookCategory.isEmpty {
+                        self.newBookCategory = category
+                    }
+                    
+                    print("✅ Kitap bilgileri otomatik dolduruldu: \(info.title ?? "")")
+                    
+                    // Başarı feedback'i
+                    let generator = UINotificationFeedbackGenerator()
+                    generator.notificationOccurred(.success)
+                    
+                }
+            )
+            .store(in: &cancellables)
+    }
+}
+
 
 // MARK: - Book Management
 extension BookListViewModel {
-    
     
     /// Yeni kitap ve kopyalarını ekle
     func addNewBookWithCopies(copyCount: Int, completion: @escaping () -> Void) {
