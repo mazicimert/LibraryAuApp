@@ -22,6 +22,9 @@ struct BookDetailView: View {
     @State private var isDescriptionExpanded: Bool = false
     @State private var isTitleExpanded: Bool = false
     
+    @State private var showDeleteConfirmation = false
+    @State private var copyToDelete: BookCopy?
+    
     // MARK: - Body
     var body: some View {
         NavigationView {
@@ -70,6 +73,23 @@ struct BookDetailView: View {
             .sheet(isPresented: $showAddCopySheet) {
                 AddCopyView(bookTemplate: bookTemplate, viewModel: viewModel)
             }
+            .alert("Kopyayı Sil", isPresented: $showDeleteConfirmation) {
+                Button("Sil", role: .destructive) {
+                    if let copy = copyToDelete {
+                        viewModel.deleteCopy(copy)
+                        copyToDelete = nil
+                    }
+                }
+                Button("İptal", role: .cancel) {
+                    copyToDelete = nil
+                }
+            } message: {
+                if let copy = copyToDelete {
+                    Text("'\(bookTemplate.title)' kitabının #\(copy.copyNumber) numaralı kopyasını silmek istediğinizden emin misiniz?\n\nBarkod: \(copy.displayBarcode)\n\nBu işlem geri alınamaz.")
+                }
+            }
+            
+            
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
                 Button("Tamam", role: .cancel) { }
             } message: {
@@ -236,7 +256,8 @@ struct BookDetailView: View {
                         BookCopyRowView(
                             copy: copy,
                             onDelete: {
-                                viewModel.deleteCopy(copy)
+                                copyToDelete = copy
+                                showDeleteConfirmation = true
                             },
                             canDelete: authService.hasPermission(.manageBooks) && copy.isAvailable
                         )
@@ -246,77 +267,140 @@ struct BookDetailView: View {
         }
     }
 }
-
 // MARK: - BookCopyRowView
+// Modern ve diğer row tasarımlarıyla tutarlı
 struct BookCopyRowView: View {
     let copy: BookCopy
     let onDelete: () -> Void
     let canDelete: Bool
     
     var body: some View {
-        HStack {
-            // Kopya ikonu ve numarası
-            VStack {
-                Image(systemName: copy.isAvailable ? "book.fill" : "book")
-                    .font(.title2)
-                    .foregroundColor(copy.isAvailable ? .ankaraSuccess : .ankaraDanger)
-                    .frame(width: 40, height: 40)
-                    .background(Color(copy.isAvailable ? Color.ankaraSuccess : Color.ankaraDanger).opacity(0.1))
-                    .cornerRadius(8)
-                
-                Text("#\(copy.copyNumber)")
-                    .font(.caption2)
-                    .fontWeight(.bold)
-            }
+        HStack(spacing: 12) {
+            // Sol taraf: Kitap ikonu - BookRowView ile aynı stil
+            Image(systemName: copy.isAvailable ? "book.fill" : "book.closed.fill")
+                .font(.title)
+                .foregroundColor(.white)
+                .frame(width: 60, height: 60)
+                .background(
+                    LinearGradient(
+                        gradient: Gradient(colors: [
+                            copy.isAvailable ? Color.ankaraBlue : Color.ankaraBlue,
+                            copy.isAvailable ? Color.ankaraLightBlue : Color.ankaraLightBlue
+                        ]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(12)
+                .shadow(
+                    color: (copy.isAvailable ? Color.ankaraBlue : Color.red).opacity(0.3),
+                    radius: 4,
+                    x: 0,
+                    y: 2
+                )
             
-            // Kopya bilgileri
-            VStack(alignment: .leading, spacing: 4) {
-                Text(copy.displayBarcode)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
+            // Orta: Bilgiler
+            VStack(alignment: .leading, spacing: 6) {
+                // Kopya numarası
+                Text("Kopya #\(copy.copyNumber)")
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(1)
+                    .foregroundColor(.primary)
                 
+                // Barkod bilgisi
+                HStack(spacing: 4) {
+                    Image(systemName: "barcode.viewfinder")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                    Text(copy.displayBarcode)
+                        .font(.subheadline)
+                        .monospaced()
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                
+                // Ekleme tarihi
+                HStack(spacing: 4) {
+                    Image(systemName: "calendar")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                    Text(copy.createdAt.dateValue().shortDateString)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+                
+                // Durum rozeti
                 Text(copy.statusText)
                     .font(.caption)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Color.statusColor(for: copy.statusText).opacity(0.2))
-                    .cornerRadius(4)
-                    .foregroundColor(Color.statusColor(for: copy.statusText))
-                
-                Text("Ekleme: \(copy.createdAt.dateValue().shortDateString)")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .fontWeight(.medium)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(statusBackgroundColor)
+                    .foregroundColor(statusForegroundColor)
+                    .cornerRadius(8)
             }
             
             Spacer()
             
-            // Durum ve aksiyonlar
-            VStack {
+            // Sağ taraf: Durum ve silme butonu
+            VStack(spacing: 12) {
                 // Durum ikonu
-                Image(systemName: copy.isAvailable ? "checkmark.circle.fill" : "clock.fill")
-                    .foregroundColor(copy.isAvailable ? .ankaraSuccess : .ankaraWarning)
+                Image(systemName: copy.isAvailable ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .font(.body)
+                    .foregroundColor(copy.isAvailable ? Color.ankaraSuccess : Color.red)
+                    .frame(width: 32, height: 32)
+                    .background(
+                        (copy.isAvailable ? Color.ankaraSuccess : Color.red).opacity(0.1)
+                    )
+                    .cornerRadius(8)
                 
                 // Silme butonu (sadece müsait kopyalar için)
                 if canDelete {
-                    Button(action: onDelete) {
-                        Image(systemName: "trash")
-                            .font(.caption)
-                            .foregroundColor(.ankaraDanger)
+                    Button(action: {}) {
+                        Image(systemName: "trash.fill")
+                            .font(.body)
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.ankaraDanger)
+                            .cornerRadius(8)
                     }
-                    .padding(.top, 8)
+                    .buttonStyle(PlainButtonStyle())
+                    .highPriorityGesture(
+                        TapGesture().onEnded { _ in
+                            onDelete()
+                        }
+                    )
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color(UIColor.systemGray5))
-        .cornerRadius(10)
-        .shadow(radius: 1, y:1)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .background(backgroundColorForCopy)
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.ankaraSectionBackground.opacity(0.2), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(borderColorForCopy, lineWidth: 2)
         )
-        
+    }
+    
+    // MARK: - Computed Properties
+    
+    private var statusBackgroundColor: Color {
+        copy.isAvailable ? Color.ankaraLightBlue.opacity(0.15) : Color.red.opacity(0.15)
+    }
+    
+    private var statusForegroundColor: Color {
+        copy.isAvailable ? Color.ankaraLightBlue : Color.red
+    }
+    
+    private var backgroundColorForCopy: Color {
+        copy.isAvailable ? Color(.systemBackground) : Color(.systemBackground)
+    }
+    
+    private var borderColorForCopy: Color {
+        copy.isAvailable ? Color.gray.opacity(0.2) : Color.red.opacity(0.3)
     }
 }
 

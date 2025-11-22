@@ -39,6 +39,10 @@ class BookListViewModel: ObservableObject {
     @Published var newBookDescription = ""
     @Published var isAddingBook = false
     @Published var nextBookId: Int = 1
+    
+    // Silme işlemi için yeni propertyler
+    @Published var pendingDeleteBookId: String? = nil
+    @Published var pendingDeleteBookTitle: String? = nil
 
     
     // MARK: - Private Properties

@@ -435,8 +435,8 @@ struct EnhancedStatCard: View {
         .cornerRadius(8)
     }
 }
-
 // MARK: - Enhanced BorrowedBookRowView
+// Modern ve BookRowView ile tutarlı tasarım
 struct BorrowedBookRowView: View {
     let borrowRecord: BorrowedBook
     let studentInfo: Student?
@@ -446,73 +446,85 @@ struct BorrowedBookRowView: View {
     let canReturn: Bool
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            // Üst satır: Öğrenci bilgisi ve durum
-            HStack {
-                // Öğrenci avatarı
-                ZStack {
-                    Circle()
-                        .fill(Color.green.opacity(0.1))
-                        .frame(width: 35, height: 35)
-                    
-                    Text(studentInfo?.name.prefix(1).uppercased() ?? "?")
-                        .font(.caption)
-                        .fontWeight(.bold)
-                        .foregroundColor(.green)
-                }
+        HStack(spacing: 12) {
+            // Sol taraf: Kitap ikonu - BookRowView ile aynı stil
+            Image(systemName: "book.fill")
+                .font(.title)
+                .foregroundColor(.white)
+                .frame(width: 60, height: 60)
+                .background(
+                    LinearGradient(
+                        gradient: Gradient(colors: [
+                            statusGradientColors.0,
+                            statusGradientColors.1
+                        ]),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .cornerRadius(12)
+                .shadow(color: statusGradientColors.0.opacity(0.3), radius: 4, x: 0, y: 2)
+            
+            // Orta: Bilgiler
+            VStack(alignment: .leading, spacing: 6) {
+                // Kitap başlığı
+                Text(bookInfo.template?.title ?? "Bilinmeyen Kitap")
+                    .font(.system(size: 16, weight: .semibold))
+                    .lineLimit(2)
+                    .foregroundColor(.primary)
                 
-                VStack(alignment: .leading, spacing: 2) {
+                // Öğrenci bilgisi
+                HStack(spacing: 4) {
+                    Image(systemName: "person.fill")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
                     Text(studentInfo?.fullName ?? "Bilinmeyen Öğrenci")
                         .font(.subheadline)
-                        .fontWeight(.medium)
-                        .lineLimit(1)
-                    
-                    Text("No: \(studentInfo?.studentNumber ?? "N/A")")
-                        .font(.caption)
                         .foregroundColor(.secondary)
+                        .lineLimit(1)
                 }
                 
-                Spacer()
+                // Barkod bilgisi
+                if let barcode = bookInfo.copy?.barcode {
+                    HStack(spacing: 4) {
+                        Image(systemName: "barcode.viewfinder")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                        Text(barcode)
+                            .font(.caption)
+                            .monospaced()
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
                 
                 // Durum rozeti
                 StatusBadge(borrowRecord: borrowRecord)
             }
             
-            // Orta satır: Kitap bilgileri
-            HStack {
-                Image(systemName: "book.fill")
-                    .font(.title3)
-                    .foregroundColor(.blue)
-                    .frame(width: 20)
-                
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(bookInfo.template?.title ?? "Bilinmeyen Kitap")
-                        .font(.subheadline)
-                        .fontWeight(.medium)
-                        .lineLimit(2)
-                    
-                    if let barcode = bookInfo.copy?.barcode {
-                        Text("Barkod: \(barcode)")
-                            .font(.caption).monospaced()
-                            .foregroundColor(.secondary)
-                    }
+            Spacer()
+            
+            // Sağ taraf: Butonlar - BookRowView ile aynı stil
+            VStack(spacing: 12) {
+                // Detay butonu
+                Button(action: onViewDetails) {
+                    Image(systemName: "chevron.right")
+                        .font(.body)
+                        .foregroundColor(.ankaraLightBlue)
+                        .frame(width: 32, height: 32)
+                        .background(Color.ankaraLightBlue.opacity(0.1))
+                        .cornerRadius(8)
                 }
                 
-                Spacer()
-                
-                // İade butonu
+                // İade butonu (sadece iade edilmemiş kitaplar için)
                 if canReturn {
-                    Button(action: {
-                        // Boş - gesture ile handle edeceğiz
-                    }) {
-                        Text("İade Al")
-                            .font(.caption)
-                            .fontWeight(.medium)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Color.green)
+                    Button(action: {}) {
+                        Image(systemName: "arrow.uturn.backward.circle.fill")
+                            .font(.body)
                             .foregroundColor(.white)
-                            .cornerRadius(6)
+                            .frame(width: 32, height: 32)
+                            .background(Color.green)
+                            .cornerRadius(8)
                     }
                     .buttonStyle(PlainButtonStyle())
                     .highPriorityGesture(
@@ -522,89 +534,32 @@ struct BorrowedBookRowView: View {
                     )
                 }
             }
-            
-            // Alt satır: Tarih bilgileri
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Image(systemName: "calendar")
-                            .font(.caption2)
-                            .foregroundColor(.blue)
-                        
-                        Text("Ödünç: \(borrowRecord.borrowDateText)")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack {
-                        Image(systemName: borrowRecord.isOverdue ? "clock.badge.exclamationmark" : "clock")
-                            .font(.caption2)
-                            .foregroundColor(borrowRecord.isOverdue ? .red : .orange)
-                        
-                        Text("Teslim: \(borrowRecord.dueDateText)")
-                            .font(.caption)
-                            .foregroundColor(borrowRecord.isOverdue ? .red : .secondary)
-                    }
-                }
-                
-                Spacer()
-                
-                // Kalan süre veya gecikme bilgisi
-                if !borrowRecord.isReturned {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        if borrowRecord.isOverdue {
-                            Text("\(borrowRecord.overdueDays) gün")
-                                .font(.caption)
-                                .fontWeight(.bold)
-                                .foregroundColor(.red)
-                            
-                            Text("GECİKMİŞ")
-                                .font(.caption2)
-                                .foregroundColor(.red)
-                        } else {
-                            Text("\(borrowRecord.remainingDays) gün")
-                                .font(.caption)
-                                .fontWeight(.medium)
-                                .foregroundColor(.blue)
-                            
-                            Text("KALDI")
-                                .font(.caption2)
-                                .foregroundColor(.blue)
-                        }
-                    }
-                }
-            }
-            
-            // İade tarihi (eğer iade edildiyse)
-            if borrowRecord.isReturned, let returnDate = borrowRecord.returnDateText {
-                HStack {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundColor(.green)
-                    
-                    Text("İade edildi: \(returnDate)")
-                        .font(.caption)
-                        .foregroundColor(.green)
-                    
-                    Spacer()
-                }
-            }
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
         .background(backgroundColorForRecord)
-        .cornerRadius(12)
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16)
                 .stroke(borderColorForRecord, lineWidth: 1)
         )
-        .contentShape(Rectangle())  // Tap alanını belirlemek için
-        .onTapGesture {
-            onViewDetails()
-        }
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onViewDetails)
     }
     
     // MARK: - Computed Properties
+    
+    /// Duruma göre gradient renkleri
+    private var statusGradientColors: (Color, Color) {
+        if borrowRecord.isReturned {
+            return (Color.green, Color.green.opacity(0.7))
+        } else if borrowRecord.isOverdue {
+            return (Color.red, Color.orange)
+        } else {
+            return (Color.ankaraBlue, Color.ankaraLightBlue)
+        }
+    }
     
     private var backgroundColorForRecord: Color {
         if borrowRecord.isReturned {
@@ -627,7 +582,7 @@ struct BorrowedBookRowView: View {
     }
 }
 
-// MARK: - StatusBadge
+// MARK: - StatusBadge (Geliştirilmiş)
 struct StatusBadge: View {
     let borrowRecord: BorrowedBook
     
@@ -639,21 +594,38 @@ struct StatusBadge: View {
             Text(borrowRecord.statusText)
                 .font(.caption2)
                 .fontWeight(.medium)
+            
+            // Kalan/Geçen gün bilgisi
+            if !borrowRecord.isReturned {
+                Text("•")
+                    .font(.caption2)
+                    .opacity(0.5)
+                
+                if borrowRecord.isOverdue {
+                    Text("\(borrowRecord.overdueDays)g")
+                        .font(.caption2)
+                        .fontWeight(.bold)
+                } else {
+                    Text("\(borrowRecord.remainingDays)g")
+                        .font(.caption2)
+                        .fontWeight(.medium)
+                }
+            }
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 10)
         .padding(.vertical, 4)
         .background(backgroundColorForStatus)
-        .cornerRadius(6)
         .foregroundColor(textColorForStatus)
+        .cornerRadius(8)
     }
     
     private var backgroundColorForStatus: Color {
         if borrowRecord.isReturned {
-            return Color.green.opacity(0.2)
+            return Color.green.opacity(0.15)
         } else if borrowRecord.isOverdue {
-            return Color.red.opacity(0.2)
+            return Color.red.opacity(0.15)
         } else {
-            return Color.blue.opacity(0.2)
+            return Color.ankaraLightBlue.opacity(0.15)
         }
     }
     
@@ -663,7 +635,7 @@ struct StatusBadge: View {
         } else if borrowRecord.isOverdue {
             return Color.red
         } else {
-            return Color.blue
+            return Color.ankaraLightBlue
         }
     }
 }
