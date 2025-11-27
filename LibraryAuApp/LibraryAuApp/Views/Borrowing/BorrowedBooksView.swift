@@ -23,12 +23,24 @@ struct BorrowedBooksView: View {
     @State private var monthlyReportData: MonthlyBorrowReport?
     @State private var showingMostBorrowedSheet = false
     
+    private var hasLogo: Bool {
+        UIImage(named: "ankara_university_logo_black") != nil
+    }
+    
     
     // MARK: - Body
     var body: some View {
         NavigationView {
             ZStack {
+                Color.clear
+                
                 VStack(spacing: 0) {
+                    
+                    // Büyük başlık ve logo bölümü
+                    headerSection
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                    
                     // Gecikme uyarısı
                     if viewModel.hasOverdueWarning {
                         overdueWarningBanner
@@ -51,8 +63,8 @@ struct BorrowedBooksView: View {
                     LoadingOverlayView(message: "Yükleniyor...")
                 }
             }
-            .navigationTitle("Ödünç Kitaplar")
-            .navigationBarTitleDisplayMode(.large)
+            .ankaraBackground()
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     // Rapor butonu
@@ -71,6 +83,8 @@ struct BorrowedBooksView: View {
                     } label: {
                         Image(systemName: "chart.bar")
                             .font(.title3)
+                            .foregroundStyle(Color.ankaraLightBlue)
+                        
                     }
                     
                     // Yeni ödünç verme butonu
@@ -78,12 +92,10 @@ struct BorrowedBooksView: View {
                         Button(action: viewModel.openBorrowBookForm) {
                             Image(systemName: "plus")
                                 .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
                         }
                     }
                 }
-            }
-            .refreshable {
-                viewModel.refreshData()
             }
             .sheet(isPresented: $viewModel.showBorrowBookSheet) {
                 BorrowBookView(viewModel: viewModel)
@@ -141,6 +153,36 @@ struct BorrowedBooksView: View {
             // Gecikme kontrolü yap
             viewModel.checkOverdueBooks()
         }
+    }
+    
+    // MARK: - Header Section (Büyük başlık + Logo)
+    private var headerSection: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text("Ödünç Kitaplar")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(.primary)
+            
+            Spacer()
+            
+            // Logo
+            if hasLogo {
+                Image("ankara_university_logo_black")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 50, height: 50)
+                    .clipShape(Circle())
+                    .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+            } else {
+                // Fallback icon
+                Image(systemName: "building.columns.fill")
+                    .font(.title2)
+                    .foregroundColor(.ankaraLightBlue)
+                    .frame(width: 36, height: 36)
+            }
+            
+        }
+        .padding(.trailing, 12)
+        .padding(.bottom, 4)
     }
     
     // MARK: - Overdue Warning Banner
@@ -245,13 +287,19 @@ struct BorrowedBooksView: View {
     private var borrowedBooksListSection: some View {
         Group {
             if viewModel.showEmptyState {
-                EmptyStateView(
-                    icon: "book",
-                    title: "Kayıt Bulunamadı",
-                    message: viewModel.emptyStateMessage,
-                    actionTitle: viewModel.canManageBorrowing ? "Kitap Ödünç Ver" : nil
-                ) {
-                    viewModel.openBorrowBookForm()
+                ScrollView {
+                    EmptyStateView(
+                        icon: "book",
+                        title: "Kayıt Bulunamadı",
+                        message: viewModel.emptyStateMessage,
+                        actionTitle: viewModel.canManageBorrowing ? "Kitap Ödünç Ver" : nil
+                    ) {
+                        viewModel.openBorrowBookForm()
+                    }
+                    .padding(.top, 50)
+                }
+                .refreshable {
+                    viewModel.refreshData()
                 }
             } else {
                 List {
@@ -270,9 +318,15 @@ struct BorrowedBooksView: View {
                             },
                             canReturn: viewModel.canManageBorrowing && !borrowRecord.isReturned
                         )
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
                     }
                 }
                 .listStyle(PlainListStyle())
+                .scrollContentBackground(.hidden)
+                .refreshable {
+                    viewModel.refreshData()
+                }
             }
         }
     }
@@ -537,7 +591,7 @@ struct BorrowedBookRowView: View {
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(backgroundColorForRecord)
+        .background(.thinMaterial)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .overlay(
@@ -558,16 +612,6 @@ struct BorrowedBookRowView: View {
             return (Color.red, Color.orange)
         } else {
             return (Color.ankaraBlue, Color.ankaraLightBlue)
-        }
-    }
-    
-    private var backgroundColorForRecord: Color {
-        if borrowRecord.isReturned {
-            return Color.green.opacity(0.05)
-        } else if borrowRecord.isOverdue {
-            return Color.red.opacity(0.05)
-        } else {
-            return Color(.systemBackground)
         }
     }
     

@@ -12,7 +12,7 @@ import SwiftUI
 struct AdminManagementView: View {
     
     // MARK: - Properties
-    @StateObject private var viewModel = AdminViewModel()
+    @ObservedObject var viewModel: AdminViewModel
     @EnvironmentObject var authService: AuthenticationService
     @EnvironmentObject var networkManager: NetworkManager
     @State private var showingApprovalSheet = false
@@ -20,11 +20,23 @@ struct AdminManagementView: View {
     @State private var selectedAdmin: AdminUser?
     @State private var showingRejectConfirmation = false
     
+    private var hasLogo: Bool {
+        UIImage(named: "ankara_university_logo_black") != nil
+    }
+    
     // MARK: - Body
     var body: some View {
         NavigationView {
             ZStack {
+                Color.clear
+                
                 VStack(spacing: 0) {
+                    
+                    // Büyük başlık ve logo bölümü
+                    headerSection
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                    
                     // Onay bekleyen uyarı banner'ı
                     if viewModel.hasPendingApprovals {
                         pendingApprovalBanner
@@ -32,7 +44,7 @@ struct AdminManagementView: View {
                     
                     // İstatistikler
                     statisticsSection
-                        .padding(.horizontal)
+                        .padding(.horizontal, 16)
                         .padding(.vertical, 8)
                     
                     // Admin listesi
@@ -44,8 +56,8 @@ struct AdminManagementView: View {
                     LoadingOverlayView(message: "Yükleniyor...", )
                 }
             }
-            .navigationTitle("Admin Yönetimi")
-            .navigationBarTitleDisplayMode(.large)
+            .ankaraBackground()
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     // Toplu onaylama butonu
@@ -55,6 +67,7 @@ struct AdminManagementView: View {
                         }) {
                             Image(systemName: "checkmark.circle.badge.questionmark")
                                 .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
                         }
                     }
                     
@@ -63,12 +76,10 @@ struct AdminManagementView: View {
                         Button(action: viewModel.openAddAdminForm) {
                             Image(systemName: "plus")
                                 .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
                         }
                     }
                 }
-            }
-            .refreshable {
-                viewModel.refreshAdminUsers()
             }
             .sheet(isPresented: $viewModel.showAddAdminSheet) {
                 AddAdminView(viewModel: viewModel)
@@ -114,6 +125,36 @@ struct AdminManagementView: View {
                 viewModel.loadAdminUsers()
             }
         }
+    }
+    
+    // MARK: - Header Section (Büyük başlık + Logo)
+    private var headerSection: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text("Admin Yönetimi")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(.primary)
+            
+            Spacer()
+            
+            // Logo
+            if hasLogo {
+                Image("ankara_university_logo_black")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 50, height: 50)
+                    .clipShape(Circle())
+                    .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+            } else {
+                // Fallback icon
+                Image(systemName: "building.columns.fill")
+                    .font(.title2)
+                    .foregroundColor(.ankaraLightBlue)
+                    .frame(width: 36, height: 36)
+            }
+            
+        }
+        .padding(.trailing, 12)
+        .padding(.bottom, 4)
     }
     
     // MARK: - Pending Approval Banner
@@ -195,7 +236,6 @@ struct AdminManagementView: View {
                     color: .indigo
                 )
             }
-            .padding(.horizontal)
         }
     }
     
@@ -203,13 +243,25 @@ struct AdminManagementView: View {
     private var adminListSection: some View {
         Group {
             if viewModel.showEmptyState {
-                EmptyStateView(
-                    icon: "person.badge.key",
-                    title: "Admin Bulunamadı",
-                    message: viewModel.emptyStateMessage,
-                    actionTitle: authService.isSuperAdmin ? "İlk Admini Ekle" : nil
-                ) {
-                    viewModel.openAddAdminForm()
+                List{
+                    EmptyStateView(
+                        icon: "person.badge.key",
+                        title: "Admin Bulunamadı",
+                        message: viewModel.emptyStateMessage,
+                        actionTitle: authService.isSuperAdmin ? "İlk Admini Ekle" : nil
+                    ) {
+                        viewModel.openAddAdminForm()
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, 50)
+                }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
+                .background(Color.clear)
+                .refreshable {
+                    viewModel.refreshAdminUsers()
                 }
             } else {
                 List {
@@ -246,6 +298,9 @@ struct AdminManagementView: View {
                                     }
                                 )
                             }
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
                         }
                     }
                     
@@ -283,10 +338,18 @@ struct AdminManagementView: View {
                                     }
                                 )
                             }
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8))
                         }
                     }
                 }
                 .listStyle(InsetGroupedListStyle())
+                .scrollContentBackground(.hidden)
+                .background(Color.clear)
+                .refreshable {
+                    viewModel.refreshAdminUsers()
+                }
             }
         }
     }
@@ -333,19 +396,26 @@ struct PendingAdminRowView: View {
             // Avatar
             ZStack {
                 Circle()
-                    .fill(Color.orange.opacity(0.2))
-                    .frame(width: 50, height: 50)
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [Color.orange, Color.orange.opacity(0.7)]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 60, height: 60)
+                    .shadow(color: Color.orange.opacity(0.3), radius: 4, x: 0, y: 2)
                 
                 Text(admin.displayName.prefix(1).uppercased())
-                    .font(.title3)
-                    .fontWeight(.bold)
-                    .foregroundColor(.orange)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.white)
             }
             
             // Admin bilgileri
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 Text(admin.displayName)
-                    .font(.headline)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.primary)
                 
                 Text(admin.email)
                     .font(.subheadline)
@@ -355,8 +425,7 @@ struct PendingAdminRowView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "clock")
                         .font(.caption2)
-                    
-                    Text("Kayıt: \(admin.createdAt.dateValue().turkishDateString)")
+                    Text(admin.createdAt.dateValue().turkishDateString)
                         .font(.caption)
                 }
                 .foregroundColor(.secondary)
@@ -367,36 +436,31 @@ struct PendingAdminRowView: View {
             // Aksiyon butonları
             VStack(spacing: 8) {
                 Button(action: onApprove) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark")
-                        Text("Onayla")
-                    }
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.green)
-                    .cornerRadius(6)
+                    Image(systemName: "checkmark")
+                        .font(.body)
+                        .foregroundColor(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Color.green)
+                        .cornerRadius(8)
                 }
+                .buttonStyle(PlainButtonStyle())
                 
                 Button(action: onReject) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "xmark")
-                        Text("Reddet")
-                    }
-                    .font(.caption)
-                    .fontWeight(.medium)
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.red)
-                    .cornerRadius(6)
+                    Image(systemName: "xmark")
+                        .font(.body)
+                        .foregroundColor(.white)
+                        .frame(width: 32, height: 32)
+                        .background(Color.red)
+                        .cornerRadius(8)
                 }
+                .buttonStyle(PlainButtonStyle())
             }
         }
-        .padding(.vertical, 8)
-        .buttonStyle(.plain)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .background(.thinMaterial) // Buzlu cam efekti
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
     }
 }
 
@@ -411,33 +475,46 @@ struct ApprovedAdminRowView: View {
         return admin.id == currentUserId
     }
     
+    // Rolüne göre renk belirleme
+    private var roleColor: Color {
+        return admin.isSuperAdmin ? .purple : .blue
+    }
+    
     var body: some View {
         HStack(spacing: 12) {
             // Avatar
             ZStack {
                 Circle()
-                    .fill(admin.isSuperAdmin ? Color.purple.opacity(0.2) : Color.blue.opacity(0.2))
-                    .frame(width: 50, height: 50)
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [roleColor, roleColor.opacity(0.7)]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 60, height: 60)
+                    .shadow(color: roleColor.opacity(0.3), radius: 4, x: 0, y: 2)
                 
                 Text(admin.displayName.prefix(1).uppercased())
-                    .font(.title3)
-                    .fontWeight(.bold)
-                    .foregroundColor(admin.isSuperAdmin ? .purple : .blue)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundColor(.white)
             }
             
             // Admin bilgileri
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(admin.displayName)
-                        .font(.headline)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundColor(.primary)
                     
                     if isCurrentUser {
                         Text("(Sen)")
                             .font(.caption)
-                            .foregroundColor(.blue)
+                            .fontWeight(.bold)
+                            .foregroundColor(roleColor)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color.blue.opacity(0.1))
+                            .background(roleColor.opacity(0.1))
                             .cornerRadius(4)
                     }
                 }
@@ -447,30 +524,22 @@ struct ApprovedAdminRowView: View {
                     .foregroundColor(.secondary)
                     .lineLimit(1)
                 
-                HStack(spacing: 8) {
-                    // Rol rozeti
-                    Text(admin.roleText)
-                        .font(.caption)
-                        .fontWeight(.medium)
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(admin.isSuperAdmin ? Color.purple : Color.blue)
-                        .cornerRadius(4)
-                    
-                    // Kayıt tarihi
-                    Text(admin.createdAt.dateValue().turkishDateString)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                // Rol Rozeti
+                Text(admin.roleText)
+                    .font(.caption)
+                    .fontWeight(.medium)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(roleColor)
+                    .cornerRadius(4)
             }
             
             Spacer()
             
-            // Menü
+            // Menü Butonu (StudentRowView stili)
             if !isCurrentUser {
                 Menu {
-                    // Rol değiştirme
                     Button {
                         onRoleChange(!admin.isSuperAdmin)
                     } label: {
@@ -482,20 +551,27 @@ struct ApprovedAdminRowView: View {
                     
                     Divider()
                     
-                    // Silme
                     Button(role: .destructive) {
                         onDelete()
                     } label: {
                         Label("Admini Sil", systemImage: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.title3)
-                        .foregroundColor(.gray)
+                    Image(systemName: "ellipsis")
+                        .font(.body)
+                        .foregroundColor(.ankaraLightBlue) // veya roleColor
+                        .frame(width: 32, height: 32)
+                        .background(Color.ankaraLightBlue.opacity(0.1)) // veya roleColor.opacity(0.1)
+                        .cornerRadius(8)
+                        .rotationEffect(.degrees(90)) // Yatay 3 nokta yerine dikey istiyorsanız kaldırmayın
                 }
             }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .background(.thinMaterial) // Buzlu cam efekti
+        .cornerRadius(16)
+        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
     }
 }
 
@@ -664,49 +740,40 @@ struct AddAdminView: View {
     @ObservedObject var viewModel: AdminViewModel
     @Environment(\.dismiss) var dismiss
     @State private var showPasswordRequirements = false
+    @State private var showPassword = false
     
     var body: some View {
         NavigationView {
-            Form {
-                Section(header: Text("Admin Bilgileri")) {
-                    TextField("Ad Soyad *", text: $viewModel.newAdminDisplayName)
-                        .autocapitalization(.words)
-                    
-                    TextField("E-posta *", text: $viewModel.newAdminEmail)
-                        .keyboardType(.emailAddress)
-                        .autocapitalization(.none)
-                        .disableAutocorrection(true)
-                    
-                    SecureField("Şifre *", text: $viewModel.newAdminPassword)
-                    
-                    Button(action: { showPasswordRequirements.toggle() }) {
-                        HStack {
-                            Image(systemName: "info.circle")
-                            Text("Şifre gereksinimleri")
-                        }
-                        .font(.caption)
-                        .foregroundColor(.blue)
-                    }
-                }
+            ZStack {
+                Color.clear // ✅ EKLENDI
                 
-                Section(header: Text("Yetki Seviyesi")) {
-                    Toggle("Süper Admin", isOn: $viewModel.newAdminIsSuperAdmin)
-                    
-                    Text("Süper adminler tüm yetkilere sahiptir ve diğer adminleri yönetebilir.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                
-                if !viewModel.addAdminFormErrors.isEmpty {
-                    Section(header: Text("Hatalar")) {
-                        ForEach(viewModel.addAdminFormErrors, id: \.self) { error in
-                            Label(error, systemImage: "exclamationmark.circle")
-                                .foregroundColor(.red)
-                                .font(.caption)
+                ScrollView {
+                    VStack(spacing: 24) {
+                        
+                        // Header Section
+                        headerSection
+                            .padding(.top, 20)
+                        
+                        // Admin Bilgileri
+                        adminInfoSection
+                        
+                        // Yetki Seviyesi
+                        permissionSection
+                        
+                        // Hatalar
+                        if !viewModel.addAdminFormErrors.isEmpty {
+                            errorsSection
                         }
+                        
+                        // Ekle Butonu
+                        addButtonSection
+                        
+                        Spacer()
                     }
+                    .padding(.horizontal, 24)
                 }
             }
+            .ankaraBackground() // ✅ EKLENDI: Tutarlı arka plan
             .navigationTitle("Yeni Admin Ekle")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -714,13 +781,6 @@ struct AddAdminView: View {
                     Button("İptal") {
                         dismiss()
                     }
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Ekle") {
-                        viewModel.initiateAddNewAdmin()
-                    }
-                    .disabled(!viewModel.isAddAdminFormValid || viewModel.isAddingAdmin)
                 }
             }
             .alert("Şifre Gereksinimleri", isPresented: $showPasswordRequirements) {
@@ -741,12 +801,200 @@ struct AddAdminView: View {
             }
         }
     }
+    
+    // MARK: - Header Section
+    private var headerSection: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "person.badge.plus.fill")
+                .font(.system(size: 50))
+                .foregroundColor(.ankaraBlue)
+                .shadow(color: Color.ankaraBlue.opacity(0.3), radius: 8, x: 0, y: 4)
+            
+            Text("Yeni Admin Ekle")
+                .font(.title2)
+                .fontWeight(.bold)
+            
+            Text("Yeni admin hesabı oluşturun")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+        }
+    }
+    
+    // MARK: - Admin Info Section
+    private var adminInfoSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Admin Bilgileri")
+                .font(.headline)
+                .foregroundColor(.primary)
+            
+            VStack(spacing: 16) {
+                // Ad Soyad
+                FormFieldView(
+                    title: "Ad Soyad *",
+                    placeholder: "Adınız Soyadınız",
+                    text: $viewModel.newAdminDisplayName,
+                    icon: "person.fill",
+                    keyboardType: .default
+                )
+                
+                // E-posta
+                FormFieldView(
+                    title: "E-posta *",
+                    placeholder: "admin@example.com",
+                    text: $viewModel.newAdminEmail,
+                    icon: "envelope.fill",
+                    keyboardType: .emailAddress
+                )
+                
+                // Şifre
+                SecureFormFieldView(
+                    title: "Şifre *",
+                    placeholder: "En az 6 karakter",
+                    text: $viewModel.newAdminPassword,
+                    showPassword: $showPassword,
+                    icon: "lock.fill"
+                )
+                
+                // Şifre Gereksinimleri Butonu
+                Button(action: { showPasswordRequirements.toggle() }) {
+                    HStack {
+                        Image(systemName: "info.circle")
+                        Text("Şifre gereksinimleri")
+                    }
+                    .font(.caption)
+                    .foregroundColor(.ankaraBlue)
+                }
+            }
+            .padding()
+            .background(.thinMaterial)
+            .cornerRadius(16)
+            .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+        }
+    }
+    
+    // MARK: - Permission Section
+    private var permissionSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Yetki Seviyesi")
+                .font(.headline)
+                .foregroundColor(.primary)
+            
+            VStack(alignment: .leading, spacing: 12) {
+                Toggle(isOn: $viewModel.newAdminIsSuperAdmin) {
+                    HStack {
+                        Image(systemName: viewModel.newAdminIsSuperAdmin ? "star.fill" : "person.badge.key")
+                            .foregroundColor(viewModel.newAdminIsSuperAdmin ? .purple : .blue)
+                        Text("Süper Admin")
+                            .font(.subheadline)
+                            .fontWeight(.medium)
+                    }
+                }
+                .tint(.purple)
+                
+                Divider()
+                
+                HStack(spacing: 8) {
+                    Image(systemName: "info.circle.fill")
+                        .font(.caption)
+                        .foregroundColor(.blue)
+                    
+                    Text("Süper adminler tüm yetkilere sahiptir ve diğer adminleri yönetebilir.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding()
+            .background(.thinMaterial)
+            .cornerRadius(16)
+            .shadow(color: .black.opacity(0.05), radius: 5, x: 0, y: 2)
+        }
+    }
+    
+    // MARK: - Errors Section
+    private var errorsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundColor(.red)
+                Text("Lütfen aşağıdaki hataları düzeltin")
+                    .font(.headline)
+                    .foregroundColor(.red)
+            }
+            
+            ForEach(viewModel.addAdminFormErrors, id: \.self) { error in
+                HStack(alignment: .top, spacing: 8) {
+                    Text("•")
+                        .foregroundColor(.red)
+                    Text(error)
+                        .font(.subheadline)
+                        .foregroundColor(.red)
+                    Spacer()
+                }
+            }
+        }
+        .padding()
+        .background(Color.red.opacity(0.1))
+        .cornerRadius(12)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(Color.red.opacity(0.3), lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
+    }
+    
+    // MARK: - Add Button Section
+    private var addButtonSection: some View {
+        Button(action: {
+            viewModel.initiateAddNewAdmin()
+        }) {
+            HStack {
+                if viewModel.isAddingAdmin {
+                    ProgressView()
+                        .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                        .scaleEffect(0.8)
+                } else {
+                    Image(systemName: "person.badge.plus")
+                    Text("Admin Ekle")
+                }
+            }
+            .font(.headline)
+            .foregroundColor(.white)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(addButtonBackground)
+            .cornerRadius(12)
+            .shadow(
+                color: (!viewModel.isAddAdminFormValid || viewModel.isAddingAdmin) ? .clear : Color.ankaraBlue.opacity(0.3),
+                radius: 8,
+                x: 0,
+                y: 4
+            )
+            .disabled(!viewModel.isAddAdminFormValid || viewModel.isAddingAdmin)
+        }
+        .padding(.top, 8)
+    }
+    
+    // MARK: - Computed Property
+    private var addButtonBackground: some View {
+        Group {
+            if !viewModel.isAddAdminFormValid || viewModel.isAddingAdmin {
+                Color.gray.opacity(0.6)
+            } else {
+                LinearGradient(
+                    gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            }
+        }
+    }
 }
 
 // MARK: - Preview
 struct AdminManagementView_Previews: PreviewProvider {
     static var previews: some View {
-        AdminManagementView()
+        AdminManagementView(viewModel: AdminViewModel())
             .environmentObject(AuthenticationService.shared)
             .environmentObject(NetworkManager.shared)
     }

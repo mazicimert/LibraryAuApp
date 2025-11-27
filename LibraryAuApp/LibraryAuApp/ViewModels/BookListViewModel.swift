@@ -221,6 +221,8 @@ extension BookListViewModel {
             return
         }
         
+        clearFormExceptISBN()
+        
         print("📖 ISBN bilgisi çekiliyor: \(isbn)")
         isFetchingBookInfo = true
         
@@ -246,23 +248,23 @@ extension BookListViewModel {
                     }
                     
                     // Bilgileri forma doldur
-                    if let title = info.title, self.newBookTitle.isEmpty {
+                    if let title = info.title {
                         self.newBookTitle = title
                     }
                     
-                    if let author = info.author, self.newBookAuthor.isEmpty {
+                    if let author = info.author {
                         self.newBookAuthor = author
                     }
                     
-                    if let publisher = info.publisher, self.newBookPublisher.isEmpty {
+                    if let publisher = info.publisher {
                         self.newBookPublisher = publisher
                     }
                     
-                    if let description = info.description, self.newBookDescription.isEmpty {
+                    if let description = info.description {
                         self.newBookDescription = description
                     }
                     
-                    if let category = info.category, self.newBookCategory.isEmpty {
+                    if let category = info.category {
                         self.newBookCategory = category
                     }
                     
@@ -437,9 +439,8 @@ extension BookListViewModel {
             )
             .store(in: &cancellables)
     }
-    
-    /// Kitap sil
-    func deleteBook(_ book: BookTemplate) {
+    /// Kitap template'ini ve tüm kopyalarını sil
+    func deleteBookWithAllCopies(_ book: BookTemplate) {
         guard networkManager.isOnline else {
             showAlert(title: "Bağlantı Hatası", message: "Silme işlemi için internet bağlantısı gereklidir")
             return
@@ -455,75 +456,94 @@ extension BookListViewModel {
             return
         }
         
-        // Önce kitabın kopyalarını kontrol et
-        checkBookCopiesBeforeDelete(bookId: bookId, bookTitle: book.title)
-    }
-    
-    /// Kitap kopyalarını kontrol et (silme öncesi)
-    private func checkBookCopiesBeforeDelete(bookId: String, bookTitle: String) {
-        firebaseService.fetchBookCopies(for: bookId)
-            .receive(on: DispatchQueue.main)
-            .sink(
-                receiveCompletion: { [weak self] completion in
-                    if case .failure(let error) = completion {
-                        self?.showAlert(
-                            title: "Kontrol Hatası",
-                            message: "Kopya kontrolü yapılamadı: \(error.localizedDescription)"
-                        )
-                    }
-                },
-                receiveValue: { [weak self] copies in
-                    if copies.isEmpty {
-                        // Kopya yok, güvenle silebiliriz
-                        self?.confirmDeleteBook(bookId: bookId, bookTitle: bookTitle)
-                    } else {
-                        // Kopyalar var, silemeyiz
-                        self?.showAlert(
-                            title: "Silme Engellendi",
-                            message: "Bu kitabın \(copies.count) adet fiziksel kopyası bulunmaktadır. Önce tüm kopyaları silmelisiniz."
-                        )
-                    }
-                }
-            )
-            .store(in: &cancellables)
-    }
-    
-    /// Kitap silme onayı
-    private func confirmDeleteBook(bookId: String, bookTitle: String) {
-        // Alert ile onay al
-        alertTitle = "Kitap Sil"
-        alertMessage = "'\(bookTitle)' kitabını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
+        alertTitle = "Kitabı Sil"
+        alertMessage = """
+                '\(book.title)' kitabını silmek istediğinizden emin misiniz?
+                
+                Bu işlem kitap şablonunu ve tüm fiziksel kopyalarını kalıcı olarak silecektir.
+                """
         showAlert = true
         
-        // Onay verildikten sonra gerçek silme işlemi yapılacak
-        // Bu kısım Alert'in completion handler'ında handle edilebilir
+        
+        // Silme işlemini bekletmede tut
+        pendingDeleteBookId = bookId
+        pendingDeleteBookTitle = book.title
     }
     
-    /// Kitap silme işlemini gerçekleştir
-    func performDeleteBook(bookId: String) {
-        firebaseService.deleteBookTemplate(id: bookId)
+    /// Silme işlemini onayla ve gerçekleştir
+    func confirmDeleteBookWithAllCopies() {
+        guard let bookId = pendingDeleteBookId,
+              let bookTitle = pendingDeleteBookTitle else {
+            return
+        }
+        
+        isLoading = true
+        
+        // 1. Önce tüm kopyaları al
+        firebaseService.fetchBookCopies(for: bookId)
+            .flatMap { [weak self] copies -> AnyPublisher<Void, Error> in
+                guard let self = self else {
+                    return Fail(error: FirebaseError.invalidData).eraseToAnyPublisher()
+                }
+                
+                // 2. Tüm kopyaları sil
+                if copies.isEmpty {
+                    return Just(()).setFailureType(to: Error.self).eraseToAnyPublisher()
+                }
+                
+                let deleteCopyPublishers = copies.compactMap { copy -> AnyPublisher<Void, Error>? in
+                    guard let copyId = copy.id else { return nil }
+                    return self.firebaseService.deleteBookCopy(id: copyId)
+                }
+                
+                return Publishers.MergeMany(deleteCopyPublishers)
+                    .collect()
+                    .map { _ in () }
+                    .eraseToAnyPublisher()
+            }
+            .flatMap { [weak self] _ -> AnyPublisher<Void, Error> in
+                guard let self = self else {
+                    return Fail(error: FirebaseError.invalidData).eraseToAnyPublisher()
+                }
+                
+                // 3. Son olarak kitap template'ini sil
+                return self.firebaseService.deleteBookTemplate(id: bookId)
+            }
             .receive(on: DispatchQueue.main)
             .sink(
                 receiveCompletion: { [weak self] completion in
+                    self?.isLoading = false
+                    self?.pendingDeleteBookId = nil
+                    self?.pendingDeleteBookTitle = nil
+                    
                     if case .failure(let error) = completion {
                         self?.showAlert(
                             title: "Silme Hatası",
-                            message: "Kitap silinirken hata oluştu: \(error.localizedDescription)"
+                            message: "Kitap silinirken bir hata oluştu. Lütfen tekrar deneyin."
                         )
                     }
                 },
                 receiveValue: { [weak self] _ in
-                    // Başarılı silme
-                    self?.loadBooks() // Listeyi yenile
+                    self?.loadBooks()
+                    
+                    let generator = UINotificationFeedbackGenerator()
+                    generator.notificationOccurred(.success)
+                    
                     self?.showAlert(
                         title: "Başarılı",
-                        message: "Kitap başarıyla silindi"
+                        message: "'\(bookTitle)' kitabı ve tüm kopyaları başarıyla silindi."
                     )
                     
-                    print("✅ Kitap silindi: \(bookId)")
+                    print("✅ Kitap ve tüm kopyaları silindi: \(bookId)")
                 }
             )
             .store(in: &cancellables)
+    }
+    
+    /// Silme işlemini iptal et
+    func cancelDeleteBook() {
+        pendingDeleteBookId = nil
+        pendingDeleteBookTitle = nil
     }
 }
 
@@ -539,6 +559,7 @@ extension BookListViewModel {
     
     /// Yeni kitap formunu temizle
     func clearAddBookForm() {
+        // Bu metot tüm alanları temizler.
         newBookTitle = ""
         newBookAuthor = ""
         newBookISBN = ""
@@ -547,6 +568,18 @@ extension BookListViewModel {
         newBookCategory = ""
         newBookDescription = ""
     }
+    
+    /// ISBN haricindeki alanları temizler. Barkod okutma/ISBN değişimi sonrası API çağrısı için idealdir.
+    func clearFormExceptISBN() {
+        newBookTitle = ""
+        newBookAuthor = ""
+        newBookPublisher = ""
+        newBookEditor = ""
+        newBookCategory = ""
+        newBookDescription = ""
+    }
+    
+    
     
     /// Form validasyon hatalarını al
     var addBookFormErrors: [String] {

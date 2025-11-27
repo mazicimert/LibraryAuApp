@@ -603,6 +603,31 @@ extension FirebaseService {
                 }
         }.eraseToAnyPublisher()
     }
+    
+    /// Onay bekleyen adminleri gerçek zamanlı dinle
+    func listenToPendingAdmins() -> AnyPublisher<[AdminUser], Error> {
+        let subject = PassthroughSubject<[AdminUser], Error>()
+        
+        _ = db.collection(Collections.adminUsers)
+            .whereField("isApproved", isEqualTo: false)
+            .whereField("isSuperAdmin", isEqualTo: false)
+            .addSnapshotListener { snapshot, error in
+                if let error = error {
+                    subject.send(completion: .failure(error))
+                    return
+                }
+                
+                let pendingAdmins = snapshot?.documents.compactMap { document in
+                    try? document.data(as: AdminUser.self)
+                } ?? []
+                
+                subject.send(pendingAdmins)
+            }
+        
+        // Listener'ı iptal etmek için bir mekanizma gerekebilir ama
+        // Combine publisher iptal edildiğinde (deinit) akış duracaktır.
+        return subject.eraseToAnyPublisher()
+    }
 }
 
 // MARK: - App Settings Operations

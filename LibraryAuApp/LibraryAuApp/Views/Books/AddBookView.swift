@@ -89,7 +89,7 @@ struct AddBookView: View {
             .sheet(isPresented: $showBarcodeScanner) {
                 BarcodeScannerView { barcode in
                     // ISBN'i kaydet
-                    viewModel.newBookISBN = barcode
+                    viewModel.newBookISBN = barcode 
                     showBarcodeScanner = false
                     
                     // Haptic feedback
@@ -308,6 +308,7 @@ struct AddBookView: View {
         }
     }
     
+
     // MARK: - Preview Section
     private var previewSection: some View {
         Section(header: Text("Önizleme")

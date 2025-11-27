@@ -71,6 +71,7 @@ class AdminViewModel: ObservableObject {
     init() {
         setupBindings()
         if authService.isSuperAdmin {
+            startListeningToPendingAdmins()
             loadAdminUsers()
         }
     }
@@ -93,6 +94,26 @@ class AdminViewModel: ObservableObject {
                     self?.loadAdminUsers()
                 }
             }
+            .store(in: &cancellables)
+    }
+    
+    func startListeningToPendingAdmins() {
+        guard authService.isSuperAdmin else { return }
+        
+        firebaseService.listenToPendingAdmins()
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { completion in
+                    if case .failure(let error) = completion {
+                        print("Dinleme hatası: \(error.localizedDescription)")
+                    }
+                },
+                receiveValue: { [weak self] admins in
+                    self?.pendingAdmins = admins
+                    // Eğer admin listesi zaten yüklendiyse, ana listeyi de güncellemek gerekebilir
+                    // ancak sadece badge için pendingAdmins yeterlidir.
+                }
+            )
             .store(in: &cancellables)
     }
 }

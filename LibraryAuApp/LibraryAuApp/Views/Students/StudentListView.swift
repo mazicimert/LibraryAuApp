@@ -17,12 +17,22 @@ struct StudentListView: View {
     @State private var selectedStudentForDetail: Student?
     @State private var showingExportSheet = false
     
+    private var hasLogo: Bool {
+        UIImage(named: "ankara_university_logo_black") != nil
+    }
+    
     // MARK: - Body
     var body: some View {
         NavigationView {
             ZStack {
                 // Ana içerik
                 VStack(spacing: 0) {
+                    
+                    // Büyük başlık ve logo bölümü
+                    headerSection
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                    
                     // Arama bölümü
                     searchSection
                         .padding(.horizontal)
@@ -44,8 +54,7 @@ struct StudentListView: View {
                 }
             }
             .ankaraBackground()
-            .navigationTitle("Öğrenciler")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     // Export butonu
@@ -53,6 +62,8 @@ struct StudentListView: View {
                         Button(action: { showingExportSheet = true }) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
+                            
                         }
                     }
                     
@@ -61,6 +72,7 @@ struct StudentListView: View {
                         Button(action: viewModel.openAddStudentForm) {
                             Image(systemName: "plus")
                                 .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
                         }
                     }
                 }
@@ -91,6 +103,36 @@ struct StudentListView: View {
                 viewModel.loadStudents()
             }
         }
+    }
+    
+    // MARK: - Header Section (Büyük başlık + Logo)
+    private var headerSection: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text("Öğrenciler")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(.primary)
+            
+            Spacer()
+            
+            // Logo
+            if hasLogo {
+                Image("ankara_university_logo_black")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 50, height: 50)
+                    .clipShape(Circle())
+                    .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+            } else {
+                // Fallback icon
+                Image(systemName: "building.columns.fill")
+                    .font(.title2)
+                    .foregroundColor(.ankaraLightBlue)
+                    .frame(width: 36, height: 36)
+            }
+            
+        }
+        .padding(.trailing, 12)
+        .padding(.bottom, 4)
     }
     
     // MARK: - Search Section

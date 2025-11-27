@@ -17,12 +17,23 @@ struct BookListView: View {
     @State private var showingBarcodeScannerSheet = false
     @State private var selectedBookForDetail: BookTemplate?
     
+    // Logo kontrolü
+    private var hasLogo: Bool {
+        UIImage(named: "ankara_university_logo_black") != nil
+    }
+    
     // MARK: - Body
     var body: some View {
         NavigationView {
             ZStack {
                 // Ana içerik
                 VStack(spacing: 0) {
+                    
+                    // Büyük başlık ve logo bölümü
+                    headerSection
+                        .padding(.horizontal)
+                        .padding(.top, 8)
+                    
                     // Arama ve filtre bölümü
                     searchAndFilterSection
                         .padding(.horizontal)
@@ -44,8 +55,7 @@ struct BookListView: View {
                 }
             }
             .ankaraBackground()
-            .navigationTitle("Kitaplar")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     toolbarButtons
@@ -66,7 +76,17 @@ struct BookListView: View {
                 BookDetailView(bookTemplate: book)
             }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
-                Button("Tamam", role: .cancel) { }
+                // Eğer pending delete varsa, onay butonları göster
+                if viewModel.pendingDeleteBookId != nil {
+                    Button("Sil", role: .destructive) {
+                        viewModel.confirmDeleteBookWithAllCopies()
+                    }
+                    Button("İptal", role: .cancel) {
+                        viewModel.cancelDeleteBook()
+                    }
+                } else {
+                    Button("Tamam", role: .cancel) { }
+                }
             } message: {
                 Text(viewModel.alertMessage)
             }
@@ -76,6 +96,38 @@ struct BookListView: View {
                 viewModel.loadBooks()
             }
         }
+    }
+    
+    // MARK: - Header Section (Büyük başlık + Logo)
+    private var headerSection: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text("Kitaplar")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(.primary)
+            
+            Spacer()
+            
+            // Logo
+            if hasLogo {
+                Image("ankara_university_logo_black")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 50, height: 50)
+                    .clipShape(Circle())
+                    .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
+                    .background(Color.clear)
+
+            } else {
+                // Fallback icon
+                Image(systemName: "building.columns.fill")
+                    .font(.title2)
+                    .foregroundColor(.ankaraLightBlue)
+                    .frame(width: 36, height: 36)
+            }
+            
+        }
+        .padding(.trailing, 12)
+        .padding(.bottom, 4)
     }
     
     // MARK: - Search and Filter Section
@@ -160,26 +212,23 @@ struct BookListView: View {
                 ScrollView {
                     LazyVStack(spacing: 12) {
                         ForEach(viewModel.filteredBooks) { book in
-                            BookRowView(
-                                book: book,
-                                onTap: {
-                                    selectedBookForDetail = book
-                                },
-                                onDelete: {
-                                    viewModel.deleteBook(book)
-                                },
-                                canDelete: viewModel.canAddBooks
-                            )
                             
-                            // Ayırıcı çizgi - son kitapta göstermiyoruz...
-                            if book.id != viewModel.filteredBooks.last?.id {
-                                Divider()
-                                    .background(Color.gray.opacity(0.3))
-                                    .padding(.horizontal)
-                            }
+                            // YENİ YAPI ENTEGRASYONU
+                            SwipeableRow(content: {
+                                // Mevcut görünüm
+                                BookRowView(book: book)
+                                    .onTapGesture {
+                                        selectedBookForDetail = book
+                                    }
+                            }, onDelete: {
+                                viewModel.deleteBookWithAllCopies(book)
+                            })
+                            .padding(.horizontal) // Listenin kenar boşlukları
+                            
+                            // Ayırıcı çizgi yerine artık kart yapısı kullandığımız için
+                            // spacing yeterli olacaktır, divider'a gerek kalmayabilir.
                         }
                     }
-                    .padding(.horizontal)
                     .padding(.top, 8)
                     .padding(.bottom, 16)
                 }
@@ -190,6 +239,7 @@ struct BookListView: View {
     // MARK: - Toolbar Buttons
     private var toolbarButtons: some View {
         HStack(spacing: 16) {
+            
             // Barkod tarama butonu
             Button(action: {
                 showingBarcodeScannerSheet = true
@@ -213,16 +263,15 @@ struct BookListView: View {
 }
 
 // MARK: - BookRowView
-// Kitap listesi satırı
+// Kitap listesi satırı (Görsel olarak güncellenmiş hali)
 struct BookRowView: View {
     let book: BookTemplate
-    let onTap: () -> Void
-    let onDelete: () -> Void
-    let canDelete: Bool
+    // onDelete closure'ını buradan kaldırdık çünkü SwipeableRow yönetecek
+    // ama görsel düzen için tutabiliriz, sadece buton olarak kullanmayacağız.
     
     var body: some View {
         HStack(spacing: 12) {
-            // Kitap ikonu - Daha büyük ve modern
+            // ... (Sol taraf aynı kalacak) ...
             Image(systemName: "book.fill")
                 .font(.title)
                 .foregroundColor(.white)
@@ -237,7 +286,7 @@ struct BookRowView: View {
                 .cornerRadius(12)
                 .shadow(color: Color.ankaraBlue.opacity(0.3), radius: 4, x: 0, y: 2)
             
-            // Kitap bilgileri
+            // Kitap bilgileri (Aynı)
             VStack(alignment: .leading, spacing: 6) {
                 Text(book.title)
                     .font(.system(size: 16, weight: .semibold))
@@ -254,59 +303,130 @@ struct BookRowView: View {
                         .lineLimit(1)
                 }
                 
-                HStack(spacing: 4) {
-                    Image(systemName: "building.2.fill")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                    Text(book.publisher)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-                
+                // ... Diğer text alanları aynı ...
                 if !book.category.isEmpty {
-                    Text(book.category)
-                        .font(.caption)
-                        .fontWeight(.medium)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.ankaraLightBlue.opacity(0.15))
-                        .foregroundColor(.ankaraLightBlue)
-                        .cornerRadius(8)
-                }
+                     Text(book.category)
+                         .font(.caption)
+                         .fontWeight(.medium)
+                         .padding(.horizontal, 10)
+                         .padding(.vertical, 4)
+                         .background(Color.ankaraLightBlue.opacity(0.15))
+                         .foregroundColor(.ankaraLightBlue)
+                         .cornerRadius(8)
+                 }
             }
             
             Spacer()
             
-            // Sağ taraf butonları - Daha kompakt
-            VStack(spacing: 12) {
-                Button(action: onTap) {
-                    Image(systemName: "chevron.right")
-                        .font(.body)
-                        .foregroundColor(.ankaraLightBlue)
-                        .frame(width: 32, height: 32)
-                        .background(Color.ankaraLightBlue.opacity(0.1))
-                        .cornerRadius(8)
-                }
-                
-                if canDelete {
-                    Button(action: onDelete) {
-                        Image(systemName: "trash.fill")
-                            .font(.body)
-                            .foregroundColor(.white)
-                            .frame(width: 32, height: 32)
-                            .background(Color.ankaraDanger)
-                            .cornerRadius(8)
-                    }
-                }
-            }
+            // SAĞ TARAF GÜNCELLEMESİ:
+            // Sadece detay ikonu kaldı, silme butonu swipe ile gelecek.
+            Image(systemName: "chevron.right")
+                .font(.body)
+                .foregroundColor(.ankaraLightBlue)
+                .frame(width: 32, height: 32)
+                .background(Color.ankaraLightBlue.opacity(0.1))
+                .cornerRadius(8)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
+     
+        .background(.thinMaterial)
+    }
+}
+
+// MARK: - SwipeableRow (Custom Swipe Action)
+struct SwipeableRow<Content: View>: View {
+    let content: Content
+    let onDelete: () -> Void
+    
+    // Gesture State
+    @State private var offset: CGFloat = 0
+    
+    // Sabitler
+    private let deleteButtonWidth: CGFloat = 100
+    
+    init(@ViewBuilder content: () -> Content, onDelete: @escaping () -> Void) {
+        self.content = content()
+        self.onDelete = onDelete
+    }
+    
+    var body: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            // Matematiksel hata düzeltmesi (önceki adımımız)
+            let swipePercentage = width > 0 ? -offset / width : 0
+            
+            ZStack(alignment: .trailing) {
+                // 1. KATMAN: Arka Plan (Kırmızı Alan)
+                if offset < 0 {
+                    ZStack(alignment: .trailing) {
+                        Color.red
+                            .cornerRadius(16)
+                        
+                        HStack(spacing: 4) {
+                            Image(systemName: "trash.fill")
+                            Text("Sil")
+                                .fontWeight(.bold)
+                        }
+                        .foregroundColor(.white)
+                        .padding(.trailing, 30)
+                        .offset(x: swipePercentage > 0.8 ? -width * 0.5 : 0)
+                        .animation(.easeInOut(duration: 0.2), value: swipePercentage > 0.8)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        
+                        onDelete()
+                        
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            offset = 0
+                        }
+                    }
+                }
+                
+                // 2. KATMAN: Ön Yüz
+                content
+                    .background(.thinMaterial)
+                    .cornerRadius(16)
+                    .offset(x: offset)
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 20, coordinateSpace: .local)
+                            .onChanged { value in
+                                if abs(value.translation.height) > abs(value.translation.width) {
+                                    return
+                                }
+                                
+                                if value.translation.width < 0 {
+                                    self.offset = value.translation.width
+                                } else if offset < 0 {
+                                    self.offset = min(0, value.translation.width - deleteButtonWidth)
+                                }
+                            }
+                            .onEnded { value in
+                                let finalPercentage = width > 0 ? -offset / width : 0
+                                
+                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                    if finalPercentage < 0.2 {
+                                        // %20'den azsa kapat
+                                        offset = 0
+                                    }
+                                    else if finalPercentage >= 0.2 && finalPercentage < 0.8 {
+                                        // Aradaysa butonu açık tut
+                                        offset = -deleteButtonWidth
+                                    }
+                                    else {
+                                        // %80'den fazlaysa:
+                                        // 1. Önce silme işlemini (Alert'i) tetikle
+                                        onDelete()
+                                        // 2. Satırı hemen eski haline (kapalı) getir.
+                                        offset = 0
+                                    }
+                                }
+                            }
+                    )
+            }
+        }
+        .frame(height: 100)
     }
 }
 

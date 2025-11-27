@@ -15,7 +15,26 @@ struct MainTabView: View {
     @EnvironmentObject var authService: AuthenticationService
     @EnvironmentObject var networkManager: NetworkManager
     
+    @StateObject private var adminViewModel = AdminViewModel()
     @State private var cancellables = Set<AnyCancellable>()
+    
+    // MARK: - Init
+    init() {
+        let appearance = UITabBarAppearance()
+        
+        appearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterial)
+        
+      
+        appearance.backgroundColor = UIColor.black.withAlphaComponent(0.3)
+        
+        appearance.shadowColor = UIColor.white.withAlphaComponent(0.1)
+        
+        appearance.stackedLayoutAppearance.normal.iconColor = UIColor.systemGray2
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.systemGray2]
+        
+        UITabBar.appearance().standardAppearance = appearance
+        UITabBar.appearance().scrollEdgeAppearance = appearance
+    }
     
     var body: some View {
         TabView {
@@ -42,11 +61,12 @@ struct MainTabView: View {
             
             // Admin yönetimi (sadece süper admin için)
             if authService.isSuperAdmin {
-                AdminManagementView()
+                AdminManagementView(viewModel: adminViewModel)
                     .tabItem {
                         Image(systemName: "person.badge.key")
                         Text("Adminler")
                     }
+                    .badge(adminViewModel.pendingAdminCount > 0 ? adminViewModel.pendingAdminCount : 0)
             }
             
             // Profil/Ayarlar sekmesi
@@ -61,6 +81,17 @@ struct MainTabView: View {
         .accentColor(.ankaraBlue)
         .onAppear {
             checkAndLoadInitialData()
+            
+            // Eğer kullanıcı zaten giriş yapmış bir süper admin ise dinlemeyi başlat
+            if authService.isSuperAdmin {
+                adminViewModel.startListeningToPendingAdmins()
+            }
+        }
+        // Auth durumu değişirse dinleyiciyi tetiklemek için
+        .onChange(of: authService.currentUser) {
+            if authService.isSuperAdmin {
+                adminViewModel.startListeningToPendingAdmins()
+            }
         }
     }
     

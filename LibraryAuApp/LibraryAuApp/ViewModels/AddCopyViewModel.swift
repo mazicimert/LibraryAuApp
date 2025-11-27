@@ -41,7 +41,14 @@ class AddCopyViewModel: ObservableObject {
         let hasExistingISBNOnly = existingCopies.count == 1 &&
         existingCopies.first?.barcodeType == .isbn
         
-        if totalCopies == 1 {
+        if existingCopies.isEmpty && copyCount == 1 {
+            // Hiç kopya yok ve sadece 1 tane eklenecek
+            return "Tek kopya olduğu için ISBN barkodu kullanılacak: \(bookTemplate.isbn)"
+        } else if existingCopies.isEmpty && copyCount > 1 {
+            // Hiç kopya yok ve birden fazla eklenecek
+            return "Birden fazla kopya eklediğiniz için tüm kopyalar LIB formatında olacak (LIB + Kitap ID + Kopya Numarası)"
+        } else if totalCopies == 1 {
+            // Mevcut kopya yok, yeni 1 kopya eklenecek
             return "Tek kopya olduğu için ISBN barkodu kullanılacak: \(bookTemplate.isbn)"
         } else if hasExistingISBNOnly {
             return "Mevcut ISBN kopyası LIB formatına dönüştürülecek, yeni kopyalar LIB formatında olacak"
@@ -59,7 +66,6 @@ class AddCopyViewModel: ObservableObject {
         
         
     }
-    
     // MARK: - Preview Barcodes
     func updatePreviewBarcodes() {
         guard let bookTemplate = bookTemplate else {
@@ -67,13 +73,13 @@ class AddCopyViewModel: ObservableObject {
             return
         }
         
-        // Mevcut kopyalardan bookId'yi al
+        // Mevcut kopyalardan bookId'yi al, yoksa 0 kullan (gerçek ID sonra alınacak)
         let bookId: Int
         if let firstCopy = existingCopies.first {
-            bookId = firstCopy.bookId  // ← Mevcut kopyadan al
+            bookId = firstCopy.bookId
         } else {
-            // Hiç kopya yoksa, yeni ID gerekli (bu durumda AddCopyView kullanılmamalı)
-            bookId = 1
+            // Hiç kopya yoksa, önizleme için placeholder ID kullan
+            bookId = 0 // Gerçek ID, addCopies sırasında Firebase'den alınacak
         }
         
         let startingCopyNumber = getNextCopyNumber()
@@ -88,13 +94,22 @@ class AddCopyViewModel: ObservableObject {
             // Barkod tipini belirle
             let totalAfterAddition = existingCopies.count + copyCount
             
-            if totalAfterAddition == 1 {
+            if existingCopies.isEmpty && copyCount == 1 {
+                // Hiç kopya yok ve sadece 1 eklenecek: ISBN kullan
+                barcode = bookTemplate.isbn
+                barcodeType = .isbn
+            } else if totalAfterAddition == 1 {
                 // Tek kopya: ISBN kullan
                 barcode = bookTemplate.isbn
                 barcodeType = .isbn
             } else {
                 // Çoklu kopya: LIB formatı kullan
-                barcode = "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
+                if bookId == 0 {
+                    // Placeholder gösterimi
+                    barcode = "LIB???\(String(format: "%03d", copyNumber))"
+                } else {
+                    barcode = "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
+                }
                 barcodeType = .lib
             }
             
@@ -144,7 +159,8 @@ class AddCopyViewModel: ObservableObject {
         let existingBarcodes = existingCopies.map { $0.barcode }
         
         for barcode in previewBarcodes {
-            if existingBarcodes.contains(barcode) {
+            // Placeholder barkodları kontrol etme
+            if !barcode.contains("???") && existingBarcodes.contains(barcode) {
                 validationErrors.append("Barkod çakışması: \(barcode)")
             }
         }
@@ -167,28 +183,71 @@ class AddCopyViewModel: ObservableObject {
             return
         }
         
-        // Mevcut kopyalardan bookId'yi al
-        guard let bookId = existingCopies.first?.bookId else {
-            showAlert(title: "Hata", message: "Mevcut kopyalar bulunamadı")
-            completion(false)
-            return
-        }
-        
         isAddingCopies = true
-
         
-        
-        // Kopyaları oluştur
-        let newCopies = BarcodeGenerator.createBookCopies(
-            bookId: bookId,
-            isbn: bookTemplate.isbn,
-            copyCount: copyCount,
-            existingCopies: existingCopies,
-            bookTemplateId: bookTemplateId
-        )
-        
-        // Firebase'e ekle
-        let addPublishers = newCopies.map { copy in
+        // Eğer hiç kopya yoksa, yeni bookId almalıyız
+        if existingCopies.isEmpty {
+            // Yeni bookId'yi Firebase'den al
+            firebaseService.getNextBookId()
+                .receive(on: DispatchQueue.main)
+                .sink(
+                    receiveCompletion: { [weak self] result in
+                        if case .failure(let error) = result {
+                            self?.isAddingCopies = false
+                            self?.showAlert(
+                                title: "Hata",
+                                message: "BookId alınamadı: \(error.localizedDescription)"
+                            )
+                            completion(false)
+                        }
+                    },
+                    receiveValue: { [weak self] nextBookId in
+                        guard let self = self else { return }
+                        
+                        print("📊 Yeni bookId alındı: \(nextBookId)")
+                        
+                        // Kopyaları yeni bookId ile oluştur
+                        let newCopies = BarcodeGenerator.createBookCopies(
+                            bookId: nextBookId,
+                            isbn: bookTemplate.isbn,
+                            copyCount: self.copyCount,
+                            existingCopies: [],
+                            bookTemplateId: bookTemplateId
+                        )
+                        
+                        // Firebase'e ekle
+                        self.addCopiesToFirebase(newCopies, completion: completion)
+                    }
+                )
+                .store(in: &cancellables)
+        } else {
+            // Mevcut kopyalardan bookId'yi al
+            guard let bookId = existingCopies.first?.bookId else {
+                isAddingCopies = false
+                showAlert(title: "Hata", message: "BookId bulunamadı")
+                completion(false)
+                return
+            }
+            
+            print("📊 Mevcut bookId kullanılıyor: \(bookId)")
+            
+            // Kopyaları mevcut bookId ile oluştur
+            let newCopies = BarcodeGenerator.createBookCopies(
+                bookId: bookId,
+                isbn: bookTemplate.isbn,
+                copyCount: copyCount,
+                existingCopies: existingCopies,
+                bookTemplateId: bookTemplateId
+            )
+            
+            // Firebase'e ekle
+            addCopiesToFirebase(newCopies, completion: completion)
+        }
+    }
+    
+    // MARK: - Helper: Add Copies to Firebase
+    private func addCopiesToFirebase(_ copies: [BookCopy], completion: @escaping (Bool) -> Void) {
+        let addPublishers = copies.map { copy in
             firebaseService.addBookCopy(copy)
         }
         

@@ -15,23 +15,34 @@ struct ContentView: View {
     @EnvironmentObject var authService: AuthenticationService
     @EnvironmentObject var networkManager: NetworkManager
     
-    // MARK: - State
-    @State private var isFirstLaunch = true
     @State private var showSplash = true
+    @State private var splashOpacity: Double = 1.0
+    
+    // Debug vs Production splash süresi
+#if DEBUG
+    private let splashDuration: Double = 2.5
+#else
+    private let splashDuration: Double = 2.5
+#endif
     
     // MARK: - Body
     var body: some View {
         ZStack {
+            // Ana içerik
             currentView
+                .opacity(showSplash ? 0 : 1)
+            
             
             // Splash Screen
             if showSplash {
                 SplashView()
+                    .opacity(splashOpacity)
                     .zIndex(1)
             }
         }
         .onAppear {
-            handleAppLaunch()
+            handleSplashDismiss()
+            checkFirstLaunch()
         }
         .overlay(
             // Network status göstergesi
@@ -60,13 +71,9 @@ struct ContentView: View {
             }
             
         case .error(let message):
-            // SADECE kritik sistem hataları için ErrorView göster
-            // Giriş/kayıt hataları ViewModel'de alert ile gösterilir
             ErrorView(message: message) {
-                // Hata durumunda auth state'i sıfırla
                 Task {
                     await MainActor.run {
-                        // Auth state'i signedOut'a çek
                         authService.authState = .signedOut
                     }
                 }
@@ -74,36 +81,31 @@ struct ContentView: View {
         }
     }
     
-    // MARK: - App Launch Handler
-    private func handleAppLaunch() {
-        // Splash screen'i göster
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            withAnimation(.easeInOut(duration: 0.5)) {
+    // MARK: - Splash Handler
+    private func handleSplashDismiss() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + splashDuration) {
+            // Fade out animasyonu
+            withAnimation(.easeOut(duration: 0.5)) {
+                splashOpacity = 0
+            }
+            
+            // Animasyon sonrası tamamen kaldır
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 showSplash = false
             }
         }
-        
-        // İlk kurulum kontrolü
-        checkFirstLaunch()
     }
     
     private func checkFirstLaunch() {
         let hasLaunchedBefore = UserDefaults.standard.bool(forKey: "hasLaunchedBefore")
         
         if !hasLaunchedBefore {
-            isFirstLaunch = true
             UserDefaults.standard.set(true, forKey: "hasLaunchedBefore")
-            
-            // İlk kurulum işlemlerini başlat
-            performFirstLaunchSetup()
+            print("🚀 İlk kurulum - Hoş geldiniz!")
         }
     }
     
-    private func performFirstLaunchSetup() {
-        print("🚀 İlk kurulum işlemleri başlatıldı")
-        // Gerçek veri yükleme MainTabView'da yapılacak
-        // Bu fonksiyon sadece log için kalabilir
-    }
+    
 }
 
 

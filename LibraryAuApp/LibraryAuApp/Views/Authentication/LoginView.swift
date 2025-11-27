@@ -52,7 +52,7 @@ struct LoginView: View {
                 .padding(.horizontal, 24)
             }
         }
-        .background(backgroundGradient)
+        .ankaraBackground()
         .navigationBarHidden(true)
         .alert(viewModel.alertTitle, isPresented: loginAlertBinding) {
             Button("Tamam", role: .cancel) { }
@@ -65,19 +65,6 @@ struct LoginView: View {
         .sheet(isPresented: $showForgotPassword) {
             ForgotPasswordView(viewModel: viewModel)
         }
-    }
-     
-    // MARK: - View Components
-    private var backgroundGradient: some View {
-        LinearGradient(
-            gradient: Gradient(colors: [
-                Color.ankaraBlue.opacity(0.3),
-                Color.ankaraGold.opacity(0.25)
-            ]),
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .ignoresSafeArea()
     }
     
     private var headerSection: some View {
@@ -96,12 +83,12 @@ struct LoginView: View {
                 Text("Yönetim Sistemi")
                     .font(.title2)
                     .fontWeight(.medium)
-                    .foregroundColor(.ankaraLightBlue)
+                    .foregroundColor(.secondary)
             }
             
             Text("Admin ve Süper Admin Girişi")
                 .font(.subheadline)
-                .foregroundColor(.ankaraLightBlue)
+                .foregroundColor(.secondary)
                 .padding(.top, 8)
         }
     }
@@ -126,12 +113,14 @@ struct LoginView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Color(.systemBackground))
-                .cornerRadius(10)
+                .background(.thinMaterial)
+                .cornerRadius(12)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
                         .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                 )
+                .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
+
             }
             
             // Password Field
@@ -160,12 +149,14 @@ struct LoginView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(Color(.systemBackground))
+                .background(.thinMaterial)
                 .cornerRadius(10)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
                         .stroke(Color.gray.opacity(0.3), lineWidth: 1)
                 )
+                .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
+
             }
         }
         .padding(.horizontal, 8)
@@ -189,8 +180,22 @@ struct LoginView: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(viewModel.loginButtonColor)
+                .background(
+                    Group {
+                        if viewModel.loginButtonDisabled {
+                            Color.gray.opacity(0.6)
+                        } else {
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        }
+                    }
+                )
                 .cornerRadius(12)
+                .shadow(color: viewModel.loginButtonDisabled ? .clear : Color.ankaraBlue.opacity(0.3), radius: 8, x: 0, y: 4)
+
                 .disabled(viewModel.loginButtonDisabled)
             }
             
@@ -225,7 +230,7 @@ struct LoginView: View {
             
             Text("Hesabınız yok mu?")
                 .font(.subheadline)
-                .foregroundColor(.ankaraLightBlue)
+                .foregroundColor(.secondary)
             
             Button(action: { showRegister = true }) {
                 HStack {
@@ -237,10 +242,10 @@ struct LoginView: View {
                 .padding(.horizontal, 32)
                 .padding(.vertical, 12)
                 .background(Color.ankaraBlue.opacity(0.1))
-                .cornerRadius(10)
+                .cornerRadius(12)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color.ankaraBlue, lineWidth: 1)
+                        .stroke(Color.ankaraBlue, lineWidth: 1.5)
                 )
             }
             .disabled(!networkManager.isOnline)

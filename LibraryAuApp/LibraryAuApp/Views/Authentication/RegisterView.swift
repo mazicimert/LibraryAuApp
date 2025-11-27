@@ -27,31 +27,36 @@ struct RegisterView: View {
     // MARK: - Body
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(spacing: 24) {
-                    
-                    // Header
-                    headerSection
-                        .padding(.top, 20)
-                    
-                    // Registration Form
-                    registrationFormSection
-                    
-                    // Validation Errors
-                    if !viewModel.registerValidationErrors.isEmpty {
-                        validationErrorsSection
+            ZStack {
+                Color.clear
+                
+                ScrollView {
+                    VStack(spacing: 24) {
+                        
+                        // Header
+                        headerSection
+                            .padding(.top, 20)
+                        
+                        // Registration Form
+                        registrationFormSection
+                        
+                        // Validation Errors
+                        if !viewModel.registerValidationErrors.isEmpty {
+                            validationErrorsSection
+                        }
+                        
+                        // Register Button
+                        registerButtonSection
+                        
+                        // Info Section
+                        infoSection
+                        
+                        Spacer()
                     }
-                    
-                    // Register Button
-                    registerButtonSection
-                    
-                    // Info Section
-                    infoSection
-                    
-                    Spacer()
+                    .padding(.horizontal, 24)
                 }
-                .padding(.horizontal, 24)
             }
+            .ankaraBackground()
             .navigationTitle("Yeni Hesap")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
@@ -80,6 +85,7 @@ struct RegisterView: View {
             Image(systemName: "person.badge.plus.fill")
                 .font(.system(size: 50))
                 .foregroundColor(.ankaraBlue)
+                .shadow(color: Color.ankaraBlue.opacity(0.3), radius: 8, x: 0, y: 4)
             
             Text("Admin Hesabı Oluştur")
                 .font(.title2)
@@ -87,7 +93,7 @@ struct RegisterView: View {
             
             Text("Bilgilerinizi girin ve süper admin onayını bekleyin")
                 .font(.subheadline)
-                .foregroundColor(.ankaraLightBlue)
+                .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
     }
@@ -157,11 +163,12 @@ struct RegisterView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background(Color.ankaraDanger.opacity(0.1))
-        .cornerRadius(10)
+        .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 10)
                 .stroke(Color.ankaraDanger.opacity(0.3), lineWidth: 1)
         )
+        .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
     }
     
     private var registerButtonSection: some View {
@@ -184,8 +191,14 @@ struct RegisterView: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
-                .background(viewModel.registerButtonColor)
+                .background(registerButtonBackground)
                 .cornerRadius(12)
+                .shadow(
+                    color: viewModel.registerButtonDisabled ? .clear : Color.ankaraBlue.opacity(0.3),
+                    radius: 8,
+                    x: 0,
+                    y: 4
+                )
                 .disabled(viewModel.registerButtonDisabled)
             }
             
@@ -227,7 +240,21 @@ struct RegisterView: View {
             }
             .padding(.vertical, 12)
             .background(Color.ankaraBlue.opacity(0.05))
-            .cornerRadius(10)
+            .cornerRadius(12)
+        }
+    }
+    
+    private var registerButtonBackground: some View {
+        Group {
+            if viewModel.registerButtonDisabled {
+                Color.gray.opacity(0.6)
+            } else {
+                LinearGradient(
+                    gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            }
         }
     }
 }
@@ -259,12 +286,13 @@ struct FormFieldView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Color(.systemBackground))
-            .cornerRadius(10)
+            .background(.thinMaterial)
+            .cornerRadius(12)
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(Color.gray.opacity(0.3), lineWidth: 1)
             )
+            .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
         }
     }
 }
@@ -304,12 +332,14 @@ struct SecureFormFieldView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Color(.systemBackground))
-            .cornerRadius(10)
+            .background(.thinMaterial)
+            .cornerRadius(12)
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
                     .stroke(Color.gray.opacity(0.3), lineWidth: 1)
             )
+            .shadow(color: .black.opacity(0.05), radius: 3, x: 0, y: 2)
+
         }
     }
 }
@@ -330,76 +360,89 @@ struct ForgotPasswordView: View {
     
     var body: some View {
         NavigationView {
-            VStack(spacing: 32) {
+            ZStack {
+                Color.clear
                 
-                // Header
-                VStack(spacing: 16) {
-                    Image(systemName: "key.fill")
-                        .font(.system(size: 50))
-                        .foregroundColor(.ankaraBlue)
+                VStack(spacing: 32) {
                     
-                    Text("Şifre Sıfırlama")
-                        .font(.title2)
-                        .fontWeight(.bold)
+                    // Header
+                    VStack(spacing: 16) {
+                        Image(systemName: "key.fill")
+                            .font(.system(size: 50))
+                            .foregroundColor(.ankaraBlue)
+                            .shadow(color: Color.ankaraBlue.opacity(0.3), radius: 8, x: 0, y: 4)
+                        
+                        
+                        Text("Şifre Sıfırlama")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                        
+                        Text("E-posta adresinizi girin. Size şifre sıfırlama bağlantısı göndereceğiz.")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 32)
+                    }
                     
-                    Text("E-posta adresinizi girin. Size şifre sıfırlama bağlantısı göndereceğiz.")
-                        .font(.subheadline)
-                        .foregroundColor(.ankaraLightBlue)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
-                }
-                
-                // Email Field
-                FormFieldView(
-                    title: "E-posta",
-                    placeholder: "admin@example.com",
-                    text: $email,
-                    icon: "envelope.fill",
-                    keyboardType: .emailAddress
-                )
-                .padding(.horizontal, 24)
-                
-                // Send Button
-                Button(action: {
-                    viewModel.sendPasswordReset(email: email)
-                }) {
-                    HStack {
-                        if isLoading {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                                .scaleEffect(0.8)
-                        } else {
-                            Image(systemName: "paperplane.fill")
-                            Text("Sıfırlama Bağlantısı Gönder")
+                    // Email Field
+                    FormFieldView(
+                        title: "E-posta",
+                        placeholder: "admin@example.com",
+                        text: $email,
+                        icon: "envelope.fill",
+                        keyboardType: .emailAddress
+                    )
+                    .padding(.horizontal, 24)
+                    
+                    // Send Button
+                    Button(action: {
+                        viewModel.sendPasswordReset(email: email)
+                    }) {
+                        HStack {
+                            if isLoading {
+                                ProgressView()
+                                    .progressViewStyle(CircularProgressViewStyle(tint: .white))
+                                    .scaleEffect(0.8)
+                            } else {
+                                Image(systemName: "paperplane.fill")
+                                Text("Sıfırlama Bağlantısı Gönder")
+                            }
                         }
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                        .background(resetPasswordButtonBackground)
+                        .cornerRadius(12)
+                        .shadow(
+                            color: (email.isEmpty || !networkManager.isOnline) ? .clear : Color.ankaraBlue.opacity(0.3),
+                            radius: 8,
+                            x: 0,
+                            y: 4
+                        )
+                        .disabled(email.isEmpty || isLoading || !networkManager.isOnline)
                     }
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(email.isEmpty ? Color.gray.opacity(0.6) : Color.ankaraBlue)
-                    .cornerRadius(12)
-                    .disabled(email.isEmpty || isLoading || !networkManager.isOnline)
-                }
-                .padding(.horizontal, 24)
-                
-                // Offline Warning
-                if !networkManager.isOnline {
-                    HStack {
-                        Image(systemName: "wifi.slash")
-                        Text("Şifre sıfırlama için internet bağlantısı gereklidir")
+                    .padding(.horizontal, 24)
+                    
+                    // Offline Warning
+                    if !networkManager.isOnline {
+                        HStack {
+                            Image(systemName: "wifi.slash")
+                            Text("Şifre sıfırlama için internet bağlantısı gereklidir")
+                        }
+                        .font(.caption)
+                        .foregroundColor(.ankaraWarning)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(Color.ankaraWarning.opacity(0.1))
+                        .cornerRadius(8)
                     }
-                    .font(.caption)
-                    .foregroundColor(.ankaraWarning)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Color.ankaraWarning.opacity(0.1))
-                    .cornerRadius(8)
+                    
+                    Spacer()
                 }
-                
-                Spacer()
+                .padding(.top, 32)
             }
-            .padding(.top, 32)
+            .ankaraBackground()
             .navigationTitle("Şifre Sıfırlama")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -418,6 +461,20 @@ struct ForgotPasswordView: View {
             }
         } message: {
             Text(viewModel.alertMessage)
+        }
+    }
+    
+    private var resetPasswordButtonBackground: some View {
+        Group {
+            if email.isEmpty || !networkManager.isOnline {
+                Color.gray.opacity(0.6)
+            } else {
+                LinearGradient(
+                    gradient: Gradient(colors: [Color.ankaraBlue, Color.ankaraLightBlue]),
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            }
         }
     }
 }

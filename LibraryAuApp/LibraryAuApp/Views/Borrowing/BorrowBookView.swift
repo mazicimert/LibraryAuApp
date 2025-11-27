@@ -22,26 +22,32 @@ struct BorrowBookView: View {
     // MARK: - Body
     var body: some View {
         NavigationView {
-            Form {
-                
-                // Öğrenci Arama Bölümü
-                studentSearchSection
-                
-                // Kitap Arama Bölümü
-                bookSearchSection
-                
-                // Seçilen Bilgiler Özeti
-                if viewModel.selectedStudent != nil || viewModel.selectedBookTemplate != nil {
-                    selectedItemsSection
+            ZStack {
+                // Arka plan rengi
+                Color.clear
+                    .ankaraBackground()
+                Form {
+                    
+                    // Öğrenci Arama Bölümü
+                    studentSearchSection
+                    
+                    // Kitap Arama Bölümü
+                    bookSearchSection
+                    
+                    // Seçilen Bilgiler Özeti
+                    if viewModel.selectedStudent != nil || viewModel.selectedBookTemplate != nil {
+                        selectedItemsSection
+                    }
+                    
+                    // Ödünç Kuralları Bilgisi
+                    borrowingRulesSection
+                    
+                    // Validasyon ve Uyarılar
+                    if !isFormValid {
+                        validationSection
+                    }
                 }
-                
-                // Ödünç Kuralları Bilgisi
-                borrowingRulesSection
-                
-                // Validasyon ve Uyarılar
-                if !isFormValid {
-                    validationSection
-                }
+                .scrollContentBackground(.hidden)
             }
             .navigationTitle("Kitap Ödünç Ver")
             .navigationBarTitleDisplayMode(.inline)

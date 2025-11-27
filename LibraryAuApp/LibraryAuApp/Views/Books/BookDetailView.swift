@@ -376,7 +376,7 @@ struct BookCopyRowView: View {
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(backgroundColorForCopy)
+        .background(.thinMaterial) 
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .overlay(
@@ -393,10 +393,6 @@ struct BookCopyRowView: View {
     
     private var statusForegroundColor: Color {
         copy.isAvailable ? Color.ankaraLightBlue : Color.red
-    }
-    
-    private var backgroundColorForCopy: Color {
-        copy.isAvailable ? Color(.systemBackground) : Color(.systemBackground)
     }
     
     private var borderColorForCopy: Color {

@@ -18,7 +18,7 @@ import SwiftUI
 
 // MARK: - Previews
 #Preview("Admin Management") {
-    AdminManagementView()
+    AdminManagementView(viewModel: AdminViewModel())
 }
 
 #Preview("Login View") {
@@ -40,3 +40,6 @@ import SwiftUI
 #Preview ("Profile View") {
     ProfileView()
 }
+
+
+
