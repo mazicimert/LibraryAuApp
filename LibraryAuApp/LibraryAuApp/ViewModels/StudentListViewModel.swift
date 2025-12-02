@@ -291,7 +291,7 @@ extension StudentListViewModel {
                 receiveValue: { [weak self] borrowedBooks in
                     if borrowedBooks.isEmpty {
                         // Aktif ödünç kitap yok, güvenle silebiliriz
-                        self?.confirmDeleteStudent(studentId: studentId, studentName: studentName)
+                        self?.performDeleteStudent(studentId: studentId)
                     } else {
                         // Aktif ödünç kitaplar var, silemeyiz
                         self?.showAlert(
@@ -302,16 +302,6 @@ extension StudentListViewModel {
                 }
             )
             .store(in: &cancellables)
-    }
-    
-    /// Öğrenci silme onayı
-    private func confirmDeleteStudent(studentId: String, studentName: String) {
-        alertTitle = "Öğrenci Sil"
-        alertMessage = "'\(studentName)' öğrencisini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz."
-        showAlert = true
-        
-        // Onay verildikten sonra gerçek silme işlemi yapılacak
-        // Bu kısım UI'da confirmation dialog ile handle edilecek
     }
     
     /// Öğrenci silme işlemini gerçekleştir

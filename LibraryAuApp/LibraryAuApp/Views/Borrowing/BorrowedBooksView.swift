@@ -457,6 +457,8 @@ struct EnhancedStatCard: View {
     let color: Color
     let subtitle: String?
     
+    @Environment(\.colorScheme) var colorScheme
+    
     init(title: String, value: String, color: Color, subtitle: String? = nil) {
         self.title = title
         self.value = value
@@ -485,7 +487,14 @@ struct EnhancedStatCard: View {
         .frame(minWidth: 70)
         .padding(.vertical, 8)
         .padding(.horizontal, 12)
-        .background(color.opacity(0.1))
+        .background(
+            // Light Mode ise daha koyu (%15-20), Dark Mode ise daha şeffaf (%10)
+            color.opacity(colorScheme == .light ? 0.2 : 0.1)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(color.opacity(colorScheme == .light ? 0.3 : 0.0), lineWidth: 1)
+        )
         .cornerRadius(8)
     }
 }

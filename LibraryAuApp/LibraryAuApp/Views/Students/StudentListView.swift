@@ -17,6 +17,9 @@ struct StudentListView: View {
     @State private var selectedStudentForDetail: Student?
     @State private var showingExportSheet = false
     
+    @State private var showingDeleteConfirmation = false
+    @State private var studentToDelete: Student?
+    
     private var hasLogo: Bool {
         UIImage(named: "ankara_university_logo_black") != nil
     }
@@ -91,6 +94,22 @@ struct StudentListView: View {
                     viewModel.exportStudents()
                 }
                 Button("İptal", role: .cancel) { }
+            }
+            .alert("Öğrenciyi Sil", isPresented: $showingDeleteConfirmation) {
+                Button("Sil", role: .destructive) {
+                    if let student = studentToDelete {
+                        viewModel.deleteStudent(student)
+                    }
+                }
+                Button("İptal", role: .cancel) {
+                    studentToDelete = nil
+                }
+            } message: {
+                if let student = studentToDelete {
+                    Text("'\(student.fullName)' isimli öğrenciyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.")
+                } else {
+                    Text("Bu öğrenciyi silmek istediğinize emin misiniz?")
+                }
             }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
                 Button("Tamam", role: .cancel) { }
@@ -227,8 +246,8 @@ struct StudentListView: View {
     // MARK: - Actions
     private func confirmDeleteStudent(_ student: Student) {
         // Silme onay dialogu
-        viewModel.deleteStudent(student)
-    }
+        studentToDelete = student
+        showingDeleteConfirmation = true    }
 }
 
 // MARK: - StudentRowView
@@ -297,6 +316,7 @@ struct StudentRowView: View {
                         .background(Color.ankaraLightBlue.opacity(0.1))
                         .cornerRadius(8)
                 }
+                .buttonStyle(PlainButtonStyle())
                 
                 if canDelete {
                     Button(action: onDelete) {
@@ -307,11 +327,13 @@ struct StudentRowView: View {
                             .background(Color.ankaraDanger)
                             .cornerRadius(8)
                     }
+                    .buttonStyle(PlainButtonStyle())
                 }
             }
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
+        .background(Color(uiColor: .secondarySystemGroupedBackground).opacity(0.5))
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .contentShape(Rectangle())

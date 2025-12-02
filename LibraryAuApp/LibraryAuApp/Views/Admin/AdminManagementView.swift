@@ -362,6 +362,9 @@ struct AdminStatCard: View {
     let value: String
     let color: Color
     
+    // Light/Dark mod kontrolü
+    @Environment(\.colorScheme) var colorScheme
+    
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
@@ -380,7 +383,13 @@ struct AdminStatCard: View {
         .frame(minWidth: 80)
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(color.opacity(0.1))
+        .background(
+            color.opacity(colorScheme == .light ? 0.2 : 0.1)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(color.opacity(colorScheme == .light ? 0.3 : 0.0), lineWidth: 1)
+        )
         .cornerRadius(12)
     }
 }
