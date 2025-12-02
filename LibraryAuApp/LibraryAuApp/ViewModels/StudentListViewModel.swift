@@ -32,6 +32,10 @@ class StudentListViewModel: ObservableObject {
     @Published var newStudentPhoneNumber = ""
     @Published var isAddingStudent = false
     
+    // Paylaşım ekranını kontrol etmek için
+    @Published var exportURL: URL? = nil
+    @Published var showShareSheet = false
+    
     // MARK: - Private Properties
     private let firebaseService = FirebaseService.shared
     private let networkManager = NetworkManager.shared
@@ -620,15 +624,29 @@ extension StudentListViewModel {
     
     /// Export işlemini başlat
     func exportStudents() {
-        let csvData = exportStudentsToCSV()
+        let csvString = exportStudentsToCSV()
+        let fileName = "Ogrenciler_Export_\(Int(Date().timeIntervalSince1970)).csv"
         
-        // Share sheet veya dosya kaydetme işlemi burada yapılabilir
-        print("📁 CSV Export: \(csvData.count) karakter")
+        let tempDirectoryURL = FileManager.default.temporaryDirectory
+        let fileURL = tempDirectoryURL.appendingPathComponent(fileName)
         
-        showAlert(
-            title: "Export Hazır",
-            message: "\(students.count) öğrenci bilgisi export edildi"
-        )
+        do {
+            try csvString.write(to: fileURL, atomically: true, encoding: .utf8)
+            
+            let standardURL = fileURL.standardizedFileURL
+            print("✅ Dosya oluşturuldu: \(standardURL.path)")
+            
+            // UI işlemlerini ana thread'de yapalım
+            DispatchQueue.main.async {
+                self.exportURL = fileURL
+                self.showShareSheet = true
+            }
+            
+        } catch {
+            print("❌ Dosya yazma hatası: \(error.localizedDescription)")
+            showAlert(title: "Hata", message: "Dosya oluşturulamadı")
+        }
+        
     }
 }
 

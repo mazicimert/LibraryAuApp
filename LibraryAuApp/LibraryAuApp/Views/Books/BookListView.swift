@@ -263,11 +263,9 @@ struct BookListView: View {
 }
 
 // MARK: - BookRowView
-// Kitap listesi satırı (Görsel olarak güncellenmiş hali)
+// Kitap listesi satırı
 struct BookRowView: View {
     let book: BookTemplate
-    // onDelete closure'ını buradan kaldırdık çünkü SwipeableRow yönetecek
-    // ama görsel düzen için tutabiliriz, sadece buton olarak kullanmayacağız.
     
     var body: some View {
         HStack(spacing: 12) {
@@ -303,7 +301,6 @@ struct BookRowView: View {
                         .lineLimit(1)
                 }
                 
-                // ... Diğer text alanları aynı ...
                 if !book.category.isEmpty {
                      Text(book.category)
                          .font(.caption)
@@ -318,8 +315,6 @@ struct BookRowView: View {
             
             Spacer()
             
-            // SAĞ TARAF GÜNCELLEMESİ:
-            // Sadece detay ikonu kaldı, silme butonu swipe ile gelecek.
             Image(systemName: "chevron.right")
                 .font(.body)
                 .foregroundColor(.ankaraLightBlue)

@@ -89,6 +89,11 @@ struct StudentListView: View {
             .sheet(item: $selectedStudentForDetail) { student in
                 StudentDetailView(student: student)
             }
+            .sheet(isPresented: $viewModel.showShareSheet) {
+                if let url = viewModel.exportURL {
+                    ShareSheet(items: [url])
+                }
+            }
             .confirmationDialog("Öğrenci Listesi Export", isPresented: $showingExportSheet) {
                 Button("CSV olarak Export Et") {
                     viewModel.exportStudents()
@@ -227,12 +232,6 @@ struct StudentListView: View {
                                 },
                                 canDelete: viewModel.canAddStudents
                             )
-                            
-                            if student.id != viewModel.filteredStudents.last?.id {
-                                Divider()
-                                    .background(Color.gray.opacity(0.3))
-                                    .padding(.horizontal)
-                            }
                         }
                     }
                     .padding(.horizontal)
@@ -258,7 +257,7 @@ struct StudentRowView: View {
     let canDelete: Bool
     
     var body: some View {
-        HStack {
+        HStack (spacing: 12){
             // Öğrenci avatarı
             ZStack {
                 Circle()
@@ -333,12 +332,24 @@ struct StudentRowView: View {
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(Color(uiColor: .secondarySystemGroupedBackground).opacity(0.5))
+        .background(.thinMaterial)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
     }
+}
+
+// MARK: - ShareSheet Helper
+struct ShareSheet: UIViewControllerRepresentable {
+    var items: [Any]
+    
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        return controller
+    }
+    
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 

@@ -6,34 +6,132 @@
 //
 
 import SwiftUI
+import Combine
 
+// MARK: - Helper Models
+// Ödünç kaydı ve Kitap detayını bir arada tutan yapı
+struct BorrowInfoModel: Identifiable {
+    let id = UUID()
+    let borrowRecord: BorrowedBook
+    let bookCopy: BookCopy?
+    let bookTemplate: BookTemplate?
+    
+    var bookTitle: String { bookTemplate?.title ?? "Bilinmeyen Kitap" }
+    var bookAuthor: String { bookTemplate?.author ?? "" }
+    var barcode: String { bookCopy?.barcode ?? "-" }
+}
+
+// MARK: - StudentDetailViewModel
+@MainActor
+class StudentDetailViewModel: ObservableObject {
+    @Published var activeBorrows: [BorrowInfoModel] = []
+    @Published var historyBorrows: [BorrowInfoModel] = []
+    @Published var isLoading = false
+    
+    private let firebaseService = FirebaseService.shared
+    private var cancellables = Set<AnyCancellable>()
+    
+    func loadData(for studentId: String) {
+        isLoading = true
+        
+        firebaseService.fetchBorrowedBooks()
+            .flatMap { [weak self] allBorrows -> AnyPublisher<([BorrowedBook], [BookCopy], [BookTemplate]), Error> in
+                guard let self = self else { return Empty().eraseToAnyPublisher() }
+                
+                // Bu öğrenciye ait kayıtları filtrele
+                let studentBorrows = allBorrows.filter { $0.studentId == studentId }
+                
+               
+                return Publishers.Zip3(
+                    Just(studentBorrows).setFailureType(to: Error.self),
+                    self.firebaseService.fetchAllBookCopies(),
+                    self.firebaseService.fetchBookTemplates()
+                )
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isLoading = false
+                    if case .failure(let error) = completion {
+                        print("❌ Detay yükleme hatası: \(error.localizedDescription)")
+                    }
+                },
+                receiveValue: { [weak self] (studentBorrows, allCopies, allTemplates) in
+                    self?.processBorrows(
+                        borrows: studentBorrows,
+                        copies: allCopies,
+                        templates: allTemplates
+                    )
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    private func processBorrows(borrows: [BorrowedBook], copies: [BookCopy], templates: [BookTemplate]) {
+        var active: [BorrowInfoModel] = []
+        var history: [BorrowInfoModel] = []
+        
+        for record in borrows {
+            // Eşleşen kopyayı bul
+            let copy = copies.first(where: { $0.id == record.bookCopyId })
+            // Eşleşen şablonu bul
+            let template = templates.first(where: { $0.id == copy?.bookTemplateId })
+            
+            let infoModel = BorrowInfoModel(
+                borrowRecord: record,
+                bookCopy: copy,
+                bookTemplate: template
+            )
+            
+            if record.isReturned {
+                history.append(infoModel)
+            } else {
+                active.append(infoModel)
+            }
+        }
+        
+        // Tarihe göre sırala (En yeni en üstte)
+        self.activeBorrows = active.sorted { $0.borrowRecord.dueDate.dateValue() < $1.borrowRecord.dueDate.dateValue() }
+        self.historyBorrows = history.sorted { ($0.borrowRecord.returnDate?.dateValue() ?? Date()) > ($1.borrowRecord.returnDate?.dateValue() ?? Date()) }
+    }
+}
 
 // MARK: - StudentDetailView
 struct StudentDetailView: View {
     let student: Student
+    @StateObject private var viewModel = StudentDetailViewModel()
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
         NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    
-                    // Öğrenci Profil Bilgileri
-                    studentProfileSection
-                    
-                    Divider()
-                    
-                    // Aktif Ödünç Kitaplar
-                    activeBorrowsSection
-                    
-                    Divider()
-                    
-                    // Ödünç Geçmişi
-                    borrowHistorySection
-                    
-                    Spacer()
+            ZStack {
+                Color.clear
+                
+                if viewModel.isLoading {
+                    ProgressView("Bilgiler Yükleniyor...")
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 24) {
+                            
+                            // Öğrenci Profil Bilgileri
+                            studentProfileSection
+                            
+                            Divider()
+                            
+                            // Aktif Ödünç Kitaplar
+                            activeBorrowsSection
+                            
+                            Divider()
+                            
+                            // Ödünç Geçmişi
+                            borrowHistorySection
+                            
+                            Spacer()
+                        }
+                        .padding()
+                    }
                 }
-                .padding()
             }
             .ankaraBackground()
             .navigationTitle("Öğrenci Detayı")
@@ -47,89 +145,257 @@ struct StudentDetailView: View {
             }
         }
         .onAppear {
-            // Öğrencinin ödünç bilgilerini yükle
-            loadStudentBorrowData()
+            if let id = student.id {
+                viewModel.loadData(for: id)
+            }
         }
     }
+    
+    // MARK: - Sections
     
     private var studentProfileSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             // Profil Başlığı
-            HStack {
+            HStack(spacing: 16) {
                 ZStack {
                     Circle()
-                        .fill(Color.ankaraSuccess.opacity(0.3))
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [Color.ankaraSuccess, Color.ankaraSuccess.opacity(0.6)]),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
                         .frame(width: 80, height: 80)
+                        .shadow(color: Color.ankaraSuccess.opacity(0.3), radius: 5, x: 0, y: 3)
                     
                     Text(student.name.prefix(1).uppercased())
                         .font(.system(size: 32, weight: .bold))
-                        .foregroundColor(.ankaraSuccess)
+                        .foregroundColor(.white)
                 }
                 
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
                     Text(student.fullName)
                         .font(.title2)
                         .fontWeight(.bold)
                     
-                    Text("Öğrenci No: \(student.studentNumber)")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    HStack {
+                        Image(systemName: "number")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Text(student.studentNumber)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                            .monospacedDigit()
+                    }
                     
-                    Text("Kayıt: \(student.createdAt.dateValue().turkishDateString)")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    HStack {
+                        Image(systemName: "calendar")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Text("Kayıt: \(student.createdAt.dateValue().turkishDateString)")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
                 }
                 
                 Spacer()
             }
             
-            // İletişim Bilgileri
-            VStack(alignment: .leading, spacing: 8) {
-                Text("İletişim Bilgileri")
-                    .font(.headline)
+            // İletişim Bilgileri Kartı
+            HStack {
+                Image(systemName: "phone.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(.ankaraSuccess)
                 
-                HStack {
-                    Image(systemName: "phone.fill")
+                Text(student.phoneNumber)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                
+                Spacer()
+                
+                Button(action: {
+                    if let url = URL(string: "tel://\(student.phoneNumber.replacingOccurrences(of: " ", with: ""))") {
+                        UIApplication.shared.open(url)
+                    }
+                }) {
+                    Text("Ara")
+                        .font(.caption)
+                        .fontWeight(.bold)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(Color.ankaraSuccess.opacity(0.1))
                         .foregroundColor(.ankaraSuccess)
-                        .frame(width: 20)
-                    
-                    Text(student.phoneNumber)
-                        .font(.subheadline)
+                        .cornerRadius(12)
                 }
             }
+            .padding()
+            .background(Color(.systemBackground).opacity(0.6))
+            .cornerRadius(12)
         }
     }
     
     private var activeBorrowsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Aktif Ödünç Kitaplar")
-                .font(.headline)
+            HStack {
+                Image(systemName: "book.fill")
+                    .foregroundColor(.ankaraLightBlue)
+                Text("Aktif Ödünçler")
+                    .font(.headline)
+                
+                Spacer()
+                
+                if !viewModel.activeBorrows.isEmpty {
+                    Text("\(viewModel.activeBorrows.count)")
+                        .font(.caption)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Color.ankaraLightBlue)
+                        .cornerRadius(8)
+                }
+            }
             
-            // Bu kısım borrowingViewModel'den veri çekecek
-            Text("Aktif ödünç kitap bilgileri yüklenecek...")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .italic()
+            if viewModel.activeBorrows.isEmpty {
+                EmptyStateRow(icon: "books.vertical", message: "Şu anda ödünç kitabı yok")
+            } else {
+                ForEach(viewModel.activeBorrows) { item in
+                    BorrowInfoRow(item: item, isActive: true)
+                }
+            }
         }
     }
     
     private var borrowHistorySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Ödünç Geçmişi")
-                .font(.headline)
+            HStack {
+                Image(systemName: "clock.arrow.circlepath")
+                    .foregroundColor(.gray)
+                Text("Ödünç Geçmişi")
+                    .font(.headline)
+            }
             
-            // Bu kısım borrowingViewModel'den veri çekecek
-            Text("Ödünç geçmişi bilgileri yüklenecek...")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .italic()
+            if viewModel.historyBorrows.isEmpty {
+                EmptyStateRow(icon: "clock", message: "Geçmiş kayıt bulunamadı")
+            } else {
+                ForEach(viewModel.historyBorrows) { item in
+                    BorrowInfoRow(item: item, isActive: false)
+                }
+            }
         }
-    }
-    
-    private func loadStudentBorrowData() {
-        // TODO: Öğrencinin ödünç bilgilerini yükle
-        // borrowingViewModel ile öğrenciye özel ödünç verileri çekilecek
     }
 }
 
+// MARK: - Subviews
 
+struct EmptyStateRow: View {
+    let icon: String
+    let message: String
+    
+    var body: some View {
+        HStack {
+            Spacer()
+            VStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.largeTitle)
+                    .foregroundColor(.gray.opacity(0.3))
+                Text(message)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.vertical, 20)
+        .background(Color(.systemGray6).opacity(0.5))
+        .cornerRadius(12)
+    }
+}
+
+struct BorrowInfoRow: View {
+    let item: BorrowInfoModel
+    let isActive: Bool
+    
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            // Kitap İkonu
+            ZStack {
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(statusColor.opacity(0.1))
+                    .frame(width: 50, height: 70)
+                
+                Image(systemName: "book.closed.fill")
+                    .font(.title2)
+                    .foregroundColor(statusColor)
+            }
+            
+            VStack(alignment: .leading, spacing: 6) {
+                // Kitap Başlığı
+                Text(item.bookTitle)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(2)
+                
+                // Yazar
+                Text(item.bookAuthor)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                // Tarihler
+                HStack(spacing: 12) {
+                    // Alma Tarihi
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.down.circle")
+                            .font(.caption2)
+                            .foregroundColor(.green)
+                        Text(item.borrowRecord.borrowDate.dateValue().formatted(date: .numeric, time: .omitted))
+                            .font(.caption2)
+                    }
+                    
+                    if isActive {
+                        // Son Tarih / Kalan Gün
+                        HStack(spacing: 4) {
+                            Image(systemName: "hourglass")
+                                .font(.caption2)
+                                .foregroundColor(item.borrowRecord.isOverdue ? .red : .orange)
+                            
+                            if item.borrowRecord.isOverdue {
+                                Text("\(item.borrowRecord.overdueDays) gün gecikmiş")
+                                    .font(.caption2)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.red)
+                            } else {
+                                Text("\(item.borrowRecord.remainingDays) gün kaldı")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    } else {
+                        // İade Tarihi
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.up.circle")
+                                .font(.caption2)
+                                .foregroundColor(.blue)
+                            Text(item.borrowRecord.returnDate?.dateValue().formatted(date: .numeric, time: .omitted) ?? "-")
+                                .font(.caption2)
+                        }
+                    }
+                }
+            }
+            
+            Spacer()
+        }
+        .padding(12)
+        .background(Color(.systemBackground).opacity(0.7))
+        .cornerRadius(12)
+        .shadow(color: Color.black.opacity(0.03), radius: 3, x: 0, y: 1)
+    }
+    
+    private var statusColor: Color {
+        if isActive {
+            return item.borrowRecord.isOverdue ? .red : .orange
+        } else {
+            return .green
+        }
+    }
+}
