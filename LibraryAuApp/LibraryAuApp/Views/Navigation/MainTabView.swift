@@ -22,16 +22,38 @@ struct MainTabView: View {
     init() {
         let appearance = UITabBarAppearance()
         
-        appearance.backgroundEffect = UIBlurEffect(style: .systemChromeMaterial)
+        // 1. EFEKT DEĞİŞİKLİĞİ: .systemUltraThinMaterial
+        appearance.backgroundEffect = UIBlurEffect(style: .systemUltraThinMaterial)
         
-      
-        appearance.backgroundColor = UIColor.black.withAlphaComponent(0.3)
+        // 2. Arka plan rengini tamamen şeffaf yapıyoruz
+        appearance.backgroundColor = UIColor.clear
         
-        appearance.shadowColor = UIColor.white.withAlphaComponent(0.1)
+        // 3. Üst çizgi (separator) rengi.
+        appearance.shadowColor = UIColor.white.withAlphaComponent(0.15) // Hafif bir parıltı çizgisi
         
-        appearance.stackedLayoutAppearance.normal.iconColor = UIColor.systemGray2
-        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: UIColor.systemGray2]
+        // 4. İkon Renkleri (Light/Dark uyumlu)
+        let unselectedColor = UIColor.secondaryLabel.withAlphaComponent(0.6)
         
+        let selectedColor = UIColor { traitCollection in
+            switch traitCollection.userInterfaceStyle {
+            case .dark:
+                // Gece Modu: Daha parlak/açık olan maviyi kullan
+                return UIColor.ankaraLightBlue
+            default:
+                // Gündüz Modu: Orijinal Ankara mavisini kullan
+                return UIColor.ankaraBlue
+            }
+        }
+        
+        // Normal Durum
+        appearance.stackedLayoutAppearance.normal.iconColor = unselectedColor
+        appearance.stackedLayoutAppearance.normal.titleTextAttributes = [.foregroundColor: unselectedColor]
+        
+        // Seçili Durum
+        appearance.stackedLayoutAppearance.selected.iconColor = selectedColor
+        appearance.stackedLayoutAppearance.selected.titleTextAttributes = [.foregroundColor: selectedColor]
+        
+        // Görünümü Uygula
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
     }

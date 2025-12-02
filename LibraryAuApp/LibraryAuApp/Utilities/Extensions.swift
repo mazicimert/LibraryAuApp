@@ -177,7 +177,7 @@ struct AnkaraBackgroundModifier: ViewModifier {
             } else {
                 LinearGradient(
                     colors: [
-                        Color.black.opacity(0.2),
+                        Color.white.opacity(0.6),
                         Color.ankaraLightBlue.opacity(0.7)
                     ],
                     startPoint: .topLeading,
