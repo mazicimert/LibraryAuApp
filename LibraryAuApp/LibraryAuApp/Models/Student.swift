@@ -18,6 +18,8 @@ struct Student: Codable, Identifiable {
     let studentNumber: String    // Benzersiz öğrenci numarası
     let phoneNumber: String
     let createdAt: Timestamp
+    var isDeleted: Bool
+    var deletedAt: Timestamp?
     
     init(name: String, surname: String, studentNumber: String, phoneNumber: String) {
         self.name = name
@@ -25,6 +27,9 @@ struct Student: Codable, Identifiable {
         self.studentNumber = studentNumber
         self.phoneNumber = phoneNumber
         self.createdAt = Timestamp()
+        // Varsayılan değerler
+        self.isDeleted = false
+        self.deletedAt = nil
     }
 }
 

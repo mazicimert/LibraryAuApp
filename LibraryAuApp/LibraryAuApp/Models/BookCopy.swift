@@ -19,6 +19,8 @@ struct BookCopy: Codable, Identifiable {
     var isAvailable: Bool        // Müsait mi? (ödünç verilebilir mi?)
     let bookTemplateId: String   // Bağlı olduğu kitap şablonunun ID'si
     let createdAt: Timestamp
+    var isDeleted: Bool
+    var deletedAt: Timestamp?
     
     init(bookId: Int, barcode: String, copyNumber: Int, bookTemplateId: String) {
         self.bookId = bookId
@@ -27,6 +29,9 @@ struct BookCopy: Codable, Identifiable {
         self.isAvailable = true  // Yeni kopya varsayılan olarak müsait
         self.bookTemplateId = bookTemplateId
         self.createdAt = Timestamp()
+        // Varsayılan değerler
+        self.isDeleted = false
+        self.deletedAt = nil
     }
 }
 

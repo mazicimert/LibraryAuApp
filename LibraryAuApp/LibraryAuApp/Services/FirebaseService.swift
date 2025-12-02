@@ -73,6 +73,7 @@ extension FirebaseService {
     func fetchBookTemplates() -> AnyPublisher<[BookTemplate], Error> {
         return Future<[BookTemplate], Error> { promise in
             self.db.collection(Collections.bookTemplates)
+                .whereField("isDeleted", isEqualTo: false)  // Sadece silinmemişleri getir
                 .order(by: "title")
                 .getDocuments { snapshot, error in
                     if let error = error {
@@ -101,18 +102,7 @@ extension FirebaseService {
         }.eraseToAnyPublisher()
     }
     
-    /// Kitap şablonu sil
-    func deleteBookTemplate(id: String) -> AnyPublisher<Void, Error> {
-        return Future<Void, Error> { promise in
-            self.db.collection(Collections.bookTemplates).document(id).delete { error in
-                if let error = error {
-                    promise(.failure(error))
-                } else {
-                    promise(.success(()))
-                }
-            }
-        }.eraseToAnyPublisher()
-    }
+    
     
     /// Kitap şablonu güncelle
     func updateBookTemplate(_ template: BookTemplate) -> AnyPublisher<Void, Error> {
@@ -140,6 +130,7 @@ extension FirebaseService {
         return Future<[BookCopy], Error> { promise in
             self.db.collection(Collections.bookCopies)
                 .whereField("bookTemplateId", isEqualTo: bookTemplateId)
+                .whereField("isDeleted", isEqualTo: false)  // Sadece silinmemişleri getir
                 .order(by: "copyNumber")
                 .getDocuments { snapshot, error in
                     if let error = error {
@@ -255,18 +246,6 @@ extension FirebaseService {
         }.eraseToAnyPublisher()
     }
     
-    /// Kitap kopyası sil
-    func deleteBookCopy(id: String) -> AnyPublisher<Void, Error> {
-        return Future<Void, Error> { promise in
-            self.db.collection(Collections.bookCopies).document(id).delete { error in
-                if let error = error {
-                    promise(.failure(error))
-                } else {
-                    promise(.success(()))
-                }
-            }
-        }.eraseToAnyPublisher()
-    }
 }
 
 // MARK: - Student Operations
@@ -276,6 +255,7 @@ extension FirebaseService {
     func fetchStudents() -> AnyPublisher<[Student], Error> {
         return Future<[Student], Error> { promise in
             self.db.collection(Collections.students)
+                .whereField("isDeleted", isEqualTo: false)  // Sadece silinmemişleri getir
                 .order(by: "name")
                 .getDocuments { snapshot, error in
                     if let error = error {
@@ -342,18 +322,7 @@ extension FirebaseService {
         }.eraseToAnyPublisher()
     }
     
-    /// Öğrenci sil
-    func deleteStudent(id: String) -> AnyPublisher<Void, Error> {
-        return Future<Void, Error> { promise in
-            self.db.collection(Collections.students).document(id).delete { error in
-                if let error = error {
-                    promise(.failure(error))
-                } else {
-                    promise(.success(()))
-                }
-            }
-        }.eraseToAnyPublisher()
-    }
+    
 }
 
 // MARK: - BorrowedBook Operations
@@ -688,7 +657,7 @@ extension FirebaseService {
                     
                     let template = bookData.toBookTemplate()
                     let bookId = index + 1
-
+                    
                     
                     // BookTemplate'i ekle ve ID'yi al
                     do {
@@ -796,6 +765,202 @@ extension FirebaseService {
                 .store(in: &self.cancellables)
         }.eraseToAnyPublisher()
     }
+}
+
+// MARK: - Trash & Restore Operations (Dosyanın sonuna, class içine ekle)
+extension FirebaseService {
+    
+    // --- SİLME İŞLEMLERİ (SOFT DELETE GÜNCELLEMELERİ) ---
+    // Bu fonksiyonlar mevcut delete fonksiyonlarının YERİNE geçmeli veya içlerini bu şekilde güncellemelisin.
+    
+    // Kitap Şablonunu Çöpe At
+    func deleteBookTemplate(id: String) -> AnyPublisher<Void, Error> {
+        return softDelete(collection: Collections.bookTemplates, documentId: id)
+    }
+    
+    // Öğrenciyi Çöpe At
+    func deleteStudent(id: String) -> AnyPublisher<Void, Error> {
+        return softDelete(collection: Collections.students, documentId: id)
+    }
+    
+    // Kopyayı Çöpe At
+    func deleteBookCopy(id: String) -> AnyPublisher<Void, Error> {
+        return softDelete(collection: Collections.bookCopies, documentId: id)
+    }
+    
+    // --- YENİ EKLENEN FONKSİYONLAR ---
+    
+    // Silinmiş Kitapları Getir (Çöp Kutusu İçin)
+    func fetchDeletedBookTemplates() -> AnyPublisher<[BookTemplate], Error> {
+        return Future<[BookTemplate], Error> { promise in
+            self.db.collection(Collections.bookTemplates)
+                .whereField("isDeleted", isEqualTo: true)
+                .order(by: "deletedAt", descending: true)
+                .getDocuments { snapshot, error in
+                    if let error = error { promise(.failure(error)); return }
+                    let items = snapshot?.documents.compactMap { try? $0.data(as: BookTemplate.self) } ?? []
+                    promise(.success(items))
+                }
+        }.eraseToAnyPublisher()
+    }
+    
+    // Silinmiş Öğrencileri Getir
+    func fetchDeletedStudents() -> AnyPublisher<[Student], Error> {
+        return Future<[Student], Error> { promise in
+            self.db.collection(Collections.students)
+                .whereField("isDeleted", isEqualTo: true)
+                .order(by: "deletedAt", descending: true)
+                .getDocuments { snapshot, error in
+                    if let error = error { promise(.failure(error)); return }
+                    let items = snapshot?.documents.compactMap { try? $0.data(as: Student.self) } ?? []
+                    promise(.success(items))
+                }
+        }.eraseToAnyPublisher()
+    }
+    
+    // Kitap Şablonunu ve Kopyalarını Geri Yükle (Cascading Restore)
+    func restoreBookTemplate(id: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            let batch = self.db.batch()
+            
+            // 1. Önce Kitap Şablonunu geri getirme işlemini batch'e ekle
+            let templateRef = self.db.collection(Collections.bookTemplates).document(id)
+            batch.updateData(["isDeleted": false, "deletedAt": FieldValue.delete()], forDocument: templateRef)
+            
+            // 2. Şimdi bu kitaba ait SİLİNMİŞ kopyaları bul
+            self.db.collection(Collections.bookCopies)
+                .whereField("bookTemplateId", isEqualTo: id)
+                .whereField("isDeleted", isEqualTo: true)
+                .getDocuments { snapshot, error in
+                    if let error = error {
+                        promise(.failure(error))
+                        return
+                    }
+                    
+                    // 3. Her bir kopyayı geri getirme işlemini batch'e ekle
+                    snapshot?.documents.forEach { doc in
+                        let copyRef = self.db.collection(Collections.bookCopies).document(doc.documentID)
+                        batch.updateData(["isDeleted": false, "deletedAt": FieldValue.delete()], forDocument: copyRef)
+                    }
+                    
+                    // 4. Tüm işlemleri tek seferde uygula
+                    batch.commit { error in
+                        if let error = error {
+                            print("❌ Geri yükleme hatası: \(error.localizedDescription)")
+                            promise(.failure(error))
+                        } else {
+                            print("✅ Kitap ve \(snapshot?.documents.count ?? 0) kopyası geri yüklendi.")
+                            promise(.success(()))
+                        }
+                    }
+                }
+        }.eraseToAnyPublisher()
+    }
+    
+    func restoreStudent(id: String) -> AnyPublisher<Void, Error> {
+        return restoreItem(collection: Collections.students, documentId: id)
+    }
+    
+    // --- KALICI SİLME (HARD DELETE) ---
+    
+    // Kitap Şablonunu ve Kopyalarını Kalıcı Olarak Sil (Cascading Delete)
+    func permanentlyDeleteBookTemplate(id: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            let batch = self.db.batch()
+            
+            // 1. Şablonu sil
+            let templateRef = self.db.collection(Collections.bookTemplates).document(id)
+            batch.deleteDocument(templateRef)
+            
+            // 2. Kopyaları bul (Hem silinmiş hem silinmemiş hepsi gitmeli)
+            self.db.collection(Collections.bookCopies)
+                .whereField("bookTemplateId", isEqualTo: id)
+                .getDocuments { snapshot, error in
+                    if let error = error {
+                        promise(.failure(error))
+                        return
+                    }
+                    
+                    // 3. Kopyaları silme listesine ekle
+                    snapshot?.documents.forEach { doc in
+                        let copyRef = self.db.collection(Collections.bookCopies).document(doc.documentID)
+                        batch.deleteDocument(copyRef)
+                    }
+                    
+                    // 4. Commit
+                    batch.commit { error in
+                        if let error = error {
+                            promise(.failure(error))
+                        } else {
+                            print("🔥 Kitap ve tüm kopyaları kalıcı olarak silindi.")
+                            promise(.success(()))
+                        }
+                    }
+                }
+        }.eraseToAnyPublisher()
+    }
+    
+    // Öğrenciyi Kalıcı Olarak Sil
+    func permanentlyDeleteStudent(id: String) -> AnyPublisher<Void, Error> {
+        return hardDelete(collection: Collections.students, documentId: id)
+    }
+    
+    
+    // --- YARDIMCI METOTLAR ---
+    
+    private func softDelete(collection: String, documentId: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            let updateData: [String: Any] = [
+                "isDeleted": true,
+                "deletedAt": Timestamp()
+            ]
+            self.db.collection(collection).document(documentId).updateData(updateData) { error in
+                if let error = error { promise(.failure(error)) } else { promise(.success(())) }
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    private func restoreItem(collection: String, documentId: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            let updateData: [String: Any] = [
+                "isDeleted": false,
+                "deletedAt": FieldValue.delete()
+            ]
+            self.db.collection(collection).document(documentId).updateData(updateData) { error in
+                if let error = error { promise(.failure(error)) } else { promise(.success(())) }
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// Hard Delete (Kalıcı Olarak Sil)
+    func hardDelete(collection: String, documentId: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { promise in
+            self.db.collection(collection).document(documentId).delete { error in
+                if let error = error { promise(.failure(error)) }
+                else { promise(.success(())) }
+            }
+        }.eraseToAnyPublisher()
+    }
+    
+    /// Bir kitap şablonuna ait silinmiş kopya sayısını getirir (Aggregation Query)
+    func getDeletedCopyCount(for templateId: String) -> AnyPublisher<Int, Error> {
+        return Future<Int, Error> { promise in
+            self.db.collection(Collections.bookCopies)
+                .whereField("bookTemplateId", isEqualTo: templateId)
+                .whereField("isDeleted", isEqualTo: true)
+                .count // Aggregation query
+                .getAggregation(source: .server) { snapshot, error in
+                    if let error = error {
+                        promise(.failure(error))
+                    } else {
+                        let count = snapshot?.count.intValue ?? 0
+                        promise(.success(count))
+                    }
+                }
+        }.eraseToAnyPublisher()
+    }
+    
+    
 }
 
 // MARK: - Firebase Error Types

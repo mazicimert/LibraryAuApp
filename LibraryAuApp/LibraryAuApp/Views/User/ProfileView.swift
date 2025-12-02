@@ -14,6 +14,7 @@ struct ProfileView: View {
     @EnvironmentObject var networkManager: NetworkManager
     @State private var showingLogoutConfirmation = false
     @State private var showingSettings = false
+    @State private var showingTrash = false
 
     // Logo kontrolü
     private var hasLogo: Bool {
@@ -66,18 +67,34 @@ struct ProfileView: View {
             .ankaraBackground()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    
+                    // Sadece Süper Admin için Çöp Kutusu Butonu
+                    if viewModel.isSuperAdmin {
+                        Button(action: {
+                            showingTrash = true
+                        }) {
+                            Image(systemName: "trash.fill")
+                                .font(.body)
+                                .foregroundStyle(Color.red.opacity(0.8))
+                        }
+                    }
+                    
+                    // Mevcut Ayarlar Butonu
                     Button(action: {
                         showingSettings = true
                     }) {
                         Image(systemName: "gearshape.fill")
-                            .font(.title3)
+                            .font(.body)
                             .foregroundStyle(Color.ankaraLightBlue)
                     }
                 }
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
+            }
+            .sheet(isPresented: $showingTrash) {
+                TrashView()
             }
         }
         .confirmationDialog(

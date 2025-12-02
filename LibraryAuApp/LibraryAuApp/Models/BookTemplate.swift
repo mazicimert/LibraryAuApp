@@ -21,6 +21,8 @@ struct BookTemplate: Codable, Identifiable {
     let category: String
     let description: String
     let createdAt: Timestamp
+    var isDeleted: Bool
+    var deletedAt: Timestamp?
     
     init(title: String, author: String, isbn: String, publisher: String,
          editor: String = "", category: String = "", description: String = "") {
@@ -32,6 +34,9 @@ struct BookTemplate: Codable, Identifiable {
         self.category = category
         self.description = description
         self.createdAt = Timestamp()
+        // Varsayılan değerler
+        self.isDeleted = false
+        self.deletedAt = nil
     }
 }
 

@@ -73,6 +73,7 @@ class AdminViewModel: ObservableObject {
         if authService.isSuperAdmin {
             startListeningToPendingAdmins()
             loadAdminUsers()
+            
         }
     }
     
