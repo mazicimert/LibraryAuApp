@@ -384,6 +384,64 @@ extension AuthenticationService {
             }
         }.eraseToAnyPublisher()
     }
+    
+    /// Kullanıcı hesabını sil
+    /// - Parameter password: Kullanıcının mevcut şifresi (re-authentication için)
+    /// - Returns: Silme işlemi sonucu publisher
+    func deleteAccount(password: String) -> AnyPublisher<Void, Error> {
+        return Future<Void, Error> { [weak self] promise in
+            guard let self = self else {
+                promise(.failure(AuthError.userNotFound))
+                return
+            }
+            
+            guard let user = Auth.auth().currentUser,
+                  let email = user.email else {
+                promise(.failure(AuthError.userNotFound))
+                return
+            }
+            
+            // Önce kullanıcıyı yeniden doğrula (güvenlik için gerekli)
+            let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+            
+            user.reauthenticate(with: credential) { authResult, error in
+                if let error = error {
+                    print("❌ Kullanıcı doğrulama hatası: \(error.localizedDescription)")
+                    promise(.failure(AuthError.invalidCredentials))
+                    return
+                }
+                
+                // Kullanıcı ID'sini al
+                let userId = user.uid
+                
+                // Önce Firestore'daki kullanıcı kaydını sil
+                let db = Firestore.firestore()
+                db.collection("adminUsers").document(userId).delete { firestoreError in
+                    if let firestoreError = firestoreError {
+                        print("❌ Firestore kullanıcı kaydı silinemedi: \(firestoreError.localizedDescription)")
+                        // Firestore hatası olsa bile devam et
+                    }
+                    
+                    // Auth kullanıcısını sil
+                    user.delete { authError in
+                        if let authError = authError {
+                            print("❌ Auth kullanıcı silinemedi: \(authError.localizedDescription)")
+                            promise(.failure(authError))
+                        } else {
+                            print("✅ Kullanıcı hesabı başarıyla silindi")
+                            DispatchQueue.main.async {
+                                self.currentUser = nil
+                                self.currentAdminUser = nil
+                                self.isSignedIn = false
+                                self.authState = .signedOut
+                            }
+                            promise(.success(()))
+                        }
+                    }
+                }
+            }
+        }.eraseToAnyPublisher()
+    }
 }
 
 // MARK: - User Permission Checks

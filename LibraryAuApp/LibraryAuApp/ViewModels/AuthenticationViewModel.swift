@@ -357,6 +357,90 @@ extension AuthenticationViewModel {
     }
 }
 
+
+// MARK: - Account Deletion Methods
+extension AuthenticationViewModel {
+    
+    /// Hesap silme işlemi için süper admin sayısını kontrol et
+    func checkCanDeleteAccount() -> AnyPublisher<Bool, Error> {
+        // Eğer normal admin ise direkt silebilir
+        guard currentUser?.isSuperAdmin == true else {
+            return Just(true)
+                .setFailureType(to: Error.self)
+                .eraseToAnyPublisher()
+        }
+        
+        // Süper admin ise, sistemde başka süper admin var mı kontrol et
+        return FirebaseService.shared.fetchSuperAdminCount()
+            .map { count in
+                // En az 2 süper admin varsa silebilir
+                return count > 1
+            }
+            .eraseToAnyPublisher()
+    }
+    
+    /// Kullanıcı hesabını sil
+    /// - Parameter password: Kullanıcının mevcut şifresi
+    func performDeleteAccount(password: String) {
+        guard networkManager.isOnline else {
+            showAlert(title: "Bağlantı Hatası", message: "Hesap silme işlemi internet bağlantısı gerektirir")
+            return
+        }
+        
+        isLoginLoading = true
+        
+        // Önce silme yetkisi kontrolü yap
+        checkCanDeleteAccount()
+            .flatMap { [weak self] canDelete -> AnyPublisher<Void, Error> in
+                guard let self = self else {
+                    return Fail(error: AuthError.userNotFound).eraseToAnyPublisher()
+                }
+                
+                if !canDelete {
+                    // Tek süper admin var, silemez
+                    let error = NSError(
+                        domain: "AccountDeletion",
+                        code: -1,
+                        userInfo: [NSLocalizedDescriptionKey: "Sistemde tek süper admin kaldığı için hesabınızı silemezsiniz"]
+                    )
+                    return Fail(error: error).eraseToAnyPublisher()
+                }
+                
+                // Silme yetkisi var, devam et
+                return self.authService.deleteAccount(password: password)
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [weak self] completion in
+                    self?.isLoginLoading = false
+                    if case .failure(let error) = completion {
+                        self?.handleDeleteAccountError(error)
+                    }
+                },
+                receiveValue: { [weak self] _ in
+                    print("✅ Hesap başarıyla silindi")
+                    self?.clearAllForms()
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    private func handleDeleteAccountError(_ error: Error) {
+        let nsError = error as NSError
+        
+        // Özel hata mesajları
+        if nsError.domain == "AccountDeletion" {
+            showAlert(title: "Hesap Silinemedi", message: nsError.localizedDescription)
+            return
+        }
+        
+        // Firebase Auth hataları
+        let errorMessage = mapAuthError(error)
+        showAlert(title: "Hesap Silinemedi", message: errorMessage)
+    }
+}
+
+
 // MARK: - Helper Methods
 extension AuthenticationViewModel {
     

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Combine
 
 // MARK: - ProfileView
 // Profil ekranı
@@ -15,6 +16,8 @@ struct ProfileView: View {
     @State private var showingLogoutConfirmation = false
     @State private var showingSettings = false
     @State private var showingTrash = false
+    @State private var showingDeleteAccountAlert = false
+    @State private var deleteAccountPassword = ""
 
     // Logo kontrolü
     private var hasLogo: Bool {
@@ -74,9 +77,9 @@ struct ProfileView: View {
                         Button(action: {
                             showingTrash = true
                         }) {
-                            Image(systemName: "trash.fill")
+                            Image(systemName: "trash")
                                 .font(.body)
-                                .foregroundStyle(Color.red.opacity(0.8))
+                                .foregroundStyle(Color.ankaraLightBlue)
                         }
                     }
                     
@@ -84,7 +87,7 @@ struct ProfileView: View {
                     Button(action: {
                         showingSettings = true
                     }) {
-                        Image(systemName: "gearshape.fill")
+                        Image(systemName: "gearshape")
                             .font(.body)
                             .foregroundStyle(Color.ankaraLightBlue)
                     }
@@ -375,9 +378,17 @@ struct ProfileView: View {
 }
 
 
-// MARK: - SettingsView (Placeholder)
+// MARK: - SettingsView
 struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
+    @StateObject private var viewModel = AuthenticationViewModel()
+    @EnvironmentObject var networkManager: NetworkManager
+    @State private var showingDeleteAccountConfirmation = false
+    @State private var deleteAccountPassword = ""
+    @State private var showingPasswordPrompt = false
+    @State private var canDeleteAccount = true
+    @State private var isCheckingDeletion = false
+    @State private var cancellables = Set<AnyCancellable>()
     
     var body: some View {
         NavigationView {
@@ -436,6 +447,21 @@ struct SettingsView: View {
                     }
                 }
                 
+                // Hesap Yönetimi Bölümü
+                Section(header: Text("Hesap Yönetimi")) {
+                    Button(action: {
+                        checkAndShowDeleteConfirmation()
+                    }) {
+                        HStack {
+                            Image(systemName: "trash.fill")
+                                .foregroundColor(.red)
+                            Text("Hesabı Sil")
+                                .foregroundColor(.red)
+                        }
+                    }
+                    .disabled(!networkManager.isOnline || isCheckingDeletion)
+                }
+                
                 Section {
                     HStack {
                         Text("Versiyon")
@@ -455,7 +481,85 @@ struct SettingsView: View {
                     }
                 }
             }
+            .alert("Şifrenizi Girin", isPresented: $showingPasswordPrompt) {
+                SecureField("Şifre", text: $deleteAccountPassword)
+                Button("İptal", role: .cancel) {
+                    deleteAccountPassword = ""
+                }
+                Button("Hesabı Sil", role: .destructive) {
+                    performDeleteAccount()
+                }
+            } message: {
+                Text("Hesabınızı silmek için şifrenizi girmeniz gerekiyor")
+            }
+            .alert(
+                viewModel.currentUser?.isSuperAdmin == true && !canDeleteAccount ? "İşlem Yapılamıyor" : "Hesabı Sil",
+                isPresented: $showingDeleteAccountConfirmation
+            ) {
+                if viewModel.currentUser?.isSuperAdmin == true && !canDeleteAccount {
+                    // Tek süper admin - sadece Tamam butonu
+                    Button("Tamam", role: .cancel) { }
+                } else {
+                    // Silebilir - İptal ve Devam Et butonları
+                    Button("İptal", role: .cancel) { }
+                    Button("Devam Et", role: .destructive) {
+                        showingPasswordPrompt = true
+                    }
+                }
+            } message: {
+                if viewModel.currentUser?.isSuperAdmin == true {
+                    if canDeleteAccount {
+                        Text("Hesabınızı silmek üzeresiniz. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?")
+                    } else {
+                        Text("Sistemde tek süper admin olduğunuz için hesabınızı silemezsiniz. Önce başka bir süper admin eklemeniz gerekmektedir.")
+                    }
+                } else {
+                    Text("Hesabınızı silmek üzeresiniz. Bu işlem geri alınamaz. Devam etmek istiyor musunuz?")
+                }
+            }
+            .overlay {
+                if isCheckingDeletion {
+                    ProgressView("Kontrol ediliyor...")
+                        .padding()
+                        .background(.regularMaterial)
+                        .cornerRadius(10)
+                }
+            }
         }
+    }
+    
+    // MARK: - Helper Methods
+    private func checkAndShowDeleteConfirmation() {
+        guard networkManager.isOnline else {
+            return
+        }
+        
+        isCheckingDeletion = true
+        
+        viewModel.checkCanDeleteAccount()
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { [self] completion in
+                    isCheckingDeletion = false
+                    if case .failure(let error) = completion {
+                        print("❌ Silme kontrolü hatası: \(error.localizedDescription)")
+                    }
+                },
+                receiveValue: { [self] canDelete in
+                    canDeleteAccount = canDelete
+                    showingDeleteAccountConfirmation = true
+                }
+            )
+            .store(in: &cancellables)
+    }
+    
+    private func performDeleteAccount() {
+        guard !deleteAccountPassword.isEmpty else {
+            return
+        }
+        
+        viewModel.performDeleteAccount(password: deleteAccountPassword)
+        deleteAccountPassword = ""
     }
 }
 

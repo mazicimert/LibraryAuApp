@@ -220,7 +220,7 @@ struct BookListView: View {
                                     viewModel.deleteBookWithAllCopies(book)
                                 })
                             }
-                            .buttonStyle(PlainButtonStyle()) // NavigationLink'in default stil değişikliklerini kaldır
+                            .buttonStyle(PlainButtonStyle())
                         }
                     }
                     .padding(.horizontal)
@@ -318,16 +318,20 @@ struct BookRowView: View {
     }
 }
 
-// MARK: - SwipeableRow (Custom Swipe Action)
+// MARK: - SwipeableRow (Devam Ettirilebilir Kaydırma)
 struct SwipeableRow<Content: View>: View {
     let content: Content
     let onDelete: () -> Void
     
     // Gesture State
     @State private var offset: CGFloat = 0
+    @State private var hasVibrated = false
+    @State private var isOpen = false // YENİ: Satırın açık kalıp kalmadığını takip eder
     
     // Sabitler
     private let deleteButtonWidth: CGFloat = 100
+    private let thresholdPercentage: CGFloat = 0.2 // Açık kalma eşiği
+    private let deleteActionPercentage: CGFloat = 0.8 // Tam silme eşiği
     
     init(@ViewBuilder content: () -> Content, onDelete: @escaping () -> Void) {
         self.content = content()
@@ -337,34 +341,37 @@ struct SwipeableRow<Content: View>: View {
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
-            // Matematiksel hata düzeltmesi (önceki adımımız)
             let swipePercentage = width > 0 ? -offset / width : 0
             
             ZStack(alignment: .trailing) {
-                // 1. KATMAN: Arka Plan (Kırmızı Alan)
+                // 1. KATMAN: Arka Plan (Action Alanı)
                 if offset < 0 {
                     ZStack(alignment: .trailing) {
                         Color.red
+                            .opacity(swipePercentage > deleteActionPercentage ? 1.0 : 0.9)
                             .cornerRadius(16)
                         
                         HStack(spacing: 4) {
                             Image(systemName: "trash.fill")
-                            Text("Sil")
-                                .fontWeight(.bold)
+                                .font(.title3)
+                                .scaleEffect(swipePercentage > deleteActionPercentage ? 1.5 : 1.0)
+                                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: swipePercentage > deleteActionPercentage)
+                            
+                            if swipePercentage <= deleteActionPercentage {
+                                Text("Sil")
+                                    .fontWeight(.bold)
+                                    .font(.subheadline)
+                                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                            }
                         }
                         .foregroundColor(.white)
-                        .padding(.trailing, 30)
-                        .offset(x: swipePercentage > 0.8 ? -width * 0.5 : 0)
-                        .animation(.easeInOut(duration: 0.2), value: swipePercentage > 0.8)
+                        .padding(.trailing, 32)
                     }
                     .contentShape(Rectangle())
                     .onTapGesture {
-                        
+                        triggerHaptic(style: .medium)
                         onDelete()
-                        
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            offset = 0
-                        }
+                        resetState()
                     }
                 }
                 
@@ -373,37 +380,59 @@ struct SwipeableRow<Content: View>: View {
                     .background(.thinMaterial)
                     .cornerRadius(16)
                     .offset(x: offset)
-                    .simultaneousGesture(
+                    .highPriorityGesture(
                         DragGesture(minimumDistance: 20, coordinateSpace: .local)
                             .onChanged { value in
-                                if abs(value.translation.height) > abs(value.translation.width) {
-                                    return
-                                }
+                                if abs(value.translation.height) > abs(value.translation.width) { return }
                                 
-                                if value.translation.width < 0 {
-                                    self.offset = value.translation.width
-                                } else if offset < 0 {
-                                    self.offset = min(0, value.translation.width - deleteButtonWidth)
+                                var transaction = Transaction()
+                                transaction.disablesAnimations = true
+                                
+                                withTransaction(transaction) {
+                                    // YENİ MANTIK: Başlangıç noktasına göre hesaplama
+                                    let currentDrag = value.translation.width
+                                    
+                                    if isOpen {
+                                        // Eğer zaten açıksa, hareket -100 (deleteButtonWidth) üzerinden başlar
+                                        // Hem sola (daha fazla silme) hem sağa (kapatma) hareketi kapsar
+                                        self.offset = min(0, currentDrag - deleteButtonWidth)
+                                    } else {
+                                        // Kapalıysa sıfırdan başlar
+                                        self.offset = min(0, currentDrag)
+                                    }
+                                    
+                                    // Haptic Feedback Mantığı
+                                    let currentPercentage = width > 0 ? -self.offset / width : 0
+                                    if currentPercentage > deleteActionPercentage && !hasVibrated {
+                                        triggerHaptic(style: .heavy)
+                                        hasVibrated = true
+                                    } else if currentPercentage < deleteActionPercentage && hasVibrated {
+                                        hasVibrated = false
+                                    }
                                 }
                             }
                             .onEnded { value in
                                 let finalPercentage = width > 0 ? -offset / width : 0
+                                hasVibrated = false
                                 
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    if finalPercentage < 0.2 {
-                                        // %20'den azsa kapat
-                                        offset = 0
-                                    }
-                                    else if finalPercentage >= 0.2 && finalPercentage < 0.8 {
-                                        // Aradaysa butonu açık tut
-                                        offset = -deleteButtonWidth
-                                    }
-                                    else {
-                                        // %80'den fazlaysa:
-                                        // 1. Önce silme işlemini (Alert'i) tetikle
+                                withAnimation(.spring(response: 0.7, dampingFraction: 0.9)) {
+                                    if finalPercentage > deleteActionPercentage {
+                                        // Tam silme
+                                        triggerNotificationHaptic(type: .success)
                                         onDelete()
-                                        // 2. Satırı hemen eski haline (kapalı) getir.
+                                        // Silindikten sonra kapatırken de aynı yumuşaklığı koru
                                         offset = 0
+                                        isOpen = false
+                                    } else if finalPercentage >= thresholdPercentage {
+                                        withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                                            offset = -deleteButtonWidth
+                                        }
+                                        triggerHaptic(style: .light)
+                                        isOpen = true
+                                    } else {
+                                        // Kapat (İstediğin yavaş ve yumuşak kapanış burada)
+                                        offset = 0
+                                        isOpen = false
                                     }
                                 }
                             }
@@ -411,6 +440,27 @@ struct SwipeableRow<Content: View>: View {
             }
         }
         .frame(height: 100)
+    }
+    
+    // Yardımcı: State Sıfırlama (Kırmızı alana tıklayınca kapanma)
+    private func resetState() {
+        // Burada da aynı yumuşak kapanış efektini uyguluyoruz
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.9)) {
+            offset = 0
+        }
+        isOpen = false
+    }
+    
+    private func triggerHaptic(style: UIImpactFeedbackGenerator.FeedbackStyle) {
+        let generator = UIImpactFeedbackGenerator(style: style)
+        generator.prepare()
+        generator.impactOccurred()
+    }
+    
+    private func triggerNotificationHaptic(type: UINotificationFeedbackGenerator.FeedbackType) {
+        let generator = UINotificationFeedbackGenerator()
+        generator.prepare()
+        generator.notificationOccurred(type)
     }
 }
 

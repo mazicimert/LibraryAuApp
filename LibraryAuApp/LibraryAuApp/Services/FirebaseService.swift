@@ -573,6 +573,25 @@ extension FirebaseService {
         }.eraseToAnyPublisher()
     }
     
+    /// Tüm süper admin sayısını getir
+    func fetchSuperAdminCount() -> AnyPublisher<Int, Error> {
+        return Future<Int, Error> { promise in
+            self.db.collection(Collections.adminUsers)
+                .whereField("isSuperAdmin", isEqualTo: true)
+                .getDocuments { snapshot, error in
+                    if let error = error {
+                        print("❌ fetchSuperAdminCount hatası: \(error.localizedDescription)")
+                        promise(.failure(error))
+                        return
+                    }
+                    
+                    let count = snapshot?.documents.count ?? 0
+                    print("✅ fetchSuperAdminCount başarılı: \(count) süper admin")
+                    promise(.success(count))
+                }
+        }.eraseToAnyPublisher()
+    }
+    
     /// Onay bekleyen adminleri gerçek zamanlı dinle
     func listenToPendingAdmins() -> AnyPublisher<[AdminUser], Error> {
         let subject = PassthroughSubject<[AdminUser], Error>()
@@ -593,8 +612,6 @@ extension FirebaseService {
                 subject.send(pendingAdmins)
             }
         
-        // Listener'ı iptal etmek için bir mekanizma gerekebilir ama
-        // Combine publisher iptal edildiğinde (deinit) akış duracaktır.
         return subject.eraseToAnyPublisher()
     }
 }
