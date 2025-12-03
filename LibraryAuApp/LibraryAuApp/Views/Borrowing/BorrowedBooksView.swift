@@ -145,6 +145,8 @@ struct BorrowedBooksView: View {
                 }
             }
         }
+        .navigationViewStyle(.stack)
+        .accentColor(.ankaraLightBlue)
         .onAppear {
             if viewModel.borrowedBooks.isEmpty {
                 viewModel.loadData()

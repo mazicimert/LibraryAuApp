@@ -29,6 +29,7 @@ struct LibraryManagementApp: App {
                 .environmentObject(authService)
                 .environmentObject(networkManager)
                 .environmentObject(firebaseService)
+                
         }
     }
     

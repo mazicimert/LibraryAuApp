@@ -41,7 +41,7 @@ class StudentDetailViewModel: ObservableObject {
                 // Bu öğrenciye ait kayıtları filtrele
                 let studentBorrows = allBorrows.filter { $0.studentId == studentId }
                 
-               
+                
                 return Publishers.Zip3(
                     Just(studentBorrows).setFailureType(to: Error.self),
                     self.firebaseService.fetchAllBookCopies(),
@@ -101,49 +101,39 @@ class StudentDetailViewModel: ObservableObject {
 struct StudentDetailView: View {
     let student: Student
     @StateObject private var viewModel = StudentDetailViewModel()
-    @Environment(\.dismiss) var dismiss
     
     var body: some View {
-        NavigationView {
-            ZStack {
-                Color.clear
-                
-                if viewModel.isLoading {
-                    ProgressView("Bilgiler Yükleniyor...")
-                } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 24) {
-                            
-                            // Öğrenci Profil Bilgileri
-                            studentProfileSection
-                            
-                            Divider()
-                            
-                            // Aktif Ödünç Kitaplar
-                            activeBorrowsSection
-                            
-                            Divider()
-                            
-                            // Ödünç Geçmişi
-                            borrowHistorySection
-                            
-                            Spacer()
-                        }
-                        .padding()
+        ZStack {
+            Color.clear
+            
+            if viewModel.isLoading {
+                ProgressView("Bilgiler Yükleniyor...")
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        
+                        // Öğrenci Profil Bilgileri
+                        studentProfileSection
+                        
+                        Divider()
+                        
+                        // Aktif Ödünç Kitaplar
+                        activeBorrowsSection
+                        
+                        Divider()
+                        
+                        // Ödünç Geçmişi
+                        borrowHistorySection
+                        
+                        Spacer()
                     }
-                }
-            }
-            .ankaraBackground()
-            .navigationTitle("Öğrenci Detayı")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Kapat") {
-                        dismiss()
-                    }
+                    .padding()
                 }
             }
         }
+        .ankaraBackground()
+        .navigationTitle("Öğrenci Detayı")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let id = student.id {
                 viewModel.loadData(for: id)
@@ -396,6 +386,22 @@ struct BorrowInfoRow: View {
             return item.borrowRecord.isOverdue ? .red : .orange
         } else {
             return .green
+        }
+    }
+}
+
+// MARK: - Preview
+struct StudentDetailView_Previews: PreviewProvider {
+    static var previews: some View {
+        NavigationView {
+            StudentDetailView(
+                student: Student(
+                    name: "Ahmet",
+                    surname: "Yılmaz",
+                    studentNumber: "12345678",
+                    phoneNumber: "555 123 4567"
+                )
+            )
         }
     }
 }

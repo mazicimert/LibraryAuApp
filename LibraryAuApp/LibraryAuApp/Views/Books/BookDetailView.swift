@@ -1,5 +1,5 @@
 //
-//  BookDetailView.swift
+//  BookDetailView.swift (Alternative Version)
 //  LibraryAuApp
 //
 //  Created by Mehmet Mert Mazıcı on 1.10.2025.
@@ -16,7 +16,6 @@ struct BookDetailView: View {
     @StateObject private var viewModel = BookDetailViewModel()
     @EnvironmentObject var authService: AuthenticationService
     @EnvironmentObject var networkManager: NetworkManager
-    @Environment(\.dismiss) var dismiss
     @State private var showAddCopySheet = false
     
     @State private var isDescriptionExpanded: Bool = false
@@ -27,74 +26,66 @@ struct BookDetailView: View {
     
     // MARK: - Body
     var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        // Kitap Genel Bilgileri
-                        bookInfoSection
-                        
-                        Divider()
-                    }
-                    .padding([.horizontal, .top])
+        ScrollView {
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 20) {
+                    // Kitap Genel Bilgileri
+                    bookInfoSection
                     
-                    VStack(alignment: .leading, spacing: 16) {
-                        bookCopiesSection
-                        
-                        Spacer(minLength: 20)
-                    }
-                    .padding([.horizontal, .bottom])
+                    Divider()
                 }
-            }
-            .ankaraBackground()
-            .navigationTitle("Kitap Detayı")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Kapat") {
-                        dismiss()
-                    }.foregroundStyle(Color.ankaraLightBlue)
-                }
+                .padding([.horizontal, .top])
                 
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    if authService.hasPermission(.manageBooks) {
-                        Button(action: { showAddCopySheet = true }) {
-                            Image(systemName: "plus")
-                                .font(.title3)
-                                .foregroundStyle(Color.ankaraLightBlue)
-                        }
-                        .disabled(!networkManager.isOnline)
+                VStack(alignment: .leading, spacing: 16) {
+                    bookCopiesSection
+                    
+                    Spacer(minLength: 20)
+                }
+                .padding([.horizontal, .bottom])
+            }
+        }
+        .ankaraBackground()
+        .navigationTitle("Kitap Detayı")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if authService.hasPermission(.manageBooks) {
+                    Button(action: { showAddCopySheet = true }) {
+                        Image(systemName: "plus")
+                            .font(.title3)
+                            .foregroundStyle(Color.ankaraLightBlue)
                     }
+                    .disabled(!networkManager.isOnline)
                 }
             }
-            .refreshable {
-                viewModel.loadBookCopies(for: bookTemplate.id ?? "")
-            }
-            .sheet(isPresented: $showAddCopySheet) {
-                AddCopyView(bookTemplate: bookTemplate, viewModel: viewModel)
-            }
-            .alert("Kopyayı Sil", isPresented: $showDeleteConfirmation) {
-                Button("Sil", role: .destructive) {
-                    if let copy = copyToDelete {
-                        viewModel.deleteCopy(copy)
-                        copyToDelete = nil
-                    }
-                }
-                Button("İptal", role: .cancel) {
+        }
+        .refreshable {
+            viewModel.loadBookCopies(for: bookTemplate.id ?? "")
+        }
+        .sheet(isPresented: $showAddCopySheet) {
+            AddCopyView(bookTemplate: bookTemplate, viewModel: viewModel)
+        }
+        .alert("Kopyayı Sil", isPresented: $showDeleteConfirmation) {
+            Button("Sil", role: .destructive) {
+                if let copy = copyToDelete {
+                    viewModel.deleteCopy(copy)
                     copyToDelete = nil
                 }
-            } message: {
-                if let copy = copyToDelete {
-                    Text("'\(bookTemplate.title)' kitabının #\(copy.copyNumber) numaralı kopyasını silmek istediğinizden emin misiniz?\n\nBarkod: \(copy.displayBarcode)\n\nBu işlem geri alınamaz.")
-                }
             }
-            
-            
-            .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
-                Button("Tamam", role: .cancel) { }
-            } message: {
-                Text(viewModel.alertMessage)
+            Button("İptal", role: .cancel) {
+                copyToDelete = nil
             }
+        } message: {
+            if let copy = copyToDelete {
+                Text("'\(bookTemplate.title)' kitabının #\(copy.copyNumber) numaralı kopyasını silmek istediğinizden emin misiniz?\n\nBarkod: \(copy.displayBarcode)\n\nBu işlem geri alınamaz.")
+            }
+        }
+        
+        
+        .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
+            Button("Tamam", role: .cancel) { }
+        } message: {
+            Text(viewModel.alertMessage)
         }
         .onAppear {
             if let bookId = bookTemplate.id {
@@ -107,13 +98,14 @@ struct BookDetailView: View {
     private var bookInfoSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             // Ana bilgiler
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 12) {
+                // Kitap başlığı - daha küçük ve compact
                 Text(bookTemplate.title)
-                    .font(.largeTitle)
+                    .font(.title2)
                     .fontWeight(.bold)
-                    .lineLimit(isTitleExpanded ? nil : 3)
+                    .lineLimit(isTitleExpanded ? nil : 2)
                 
-                if bookTemplate.title.count > 30 {
+                if bookTemplate.title.count > 40 {
                     Button(action: {
                         withAnimation(.easeInOut) {
                             isTitleExpanded.toggle()
@@ -124,12 +116,14 @@ struct BookDetailView: View {
                             .fontWeight(.medium)
                             .foregroundColor(.ankaraLightBlue)
                     }
-                    .padding(.bottom, 8)
                 }
                 
+                Divider()
+                    .padding(.vertical, 4)
+                
                 Text("Yazar: \(bookTemplate.author)")
-                    .font(.title3)
-                    .foregroundColor(.secondary)
+                    .font(.body)
+                    .foregroundColor(.primary)
                 
                 Text("Yayınevi: \(bookTemplate.publisher)")
                     .font(.subheadline)
@@ -221,8 +215,8 @@ struct BookDetailView: View {
                 
                 Spacer()
                 
-                // Durum özeti
-                HStack(spacing: 12) {
+                // Durum göstergeleri
+                HStack(spacing: 16) {
                     StatusIndicator(
                         color: .ankaraSuccess,
                         count: viewModel.availableCopiesCount,
@@ -230,28 +224,25 @@ struct BookDetailView: View {
                     )
                     
                     StatusIndicator(
-                        color: .ankaraDanger,
+                        color: .red,
                         count: viewModel.borrowedCopiesCount,
                         label: "Ödünçte"
                     )
                 }
             }
             
-            // Kopyalar listesi
-            if viewModel.showLoadingIndicator {
-                HStack {
-                    Spacer()
-                    ProgressView()
-                        .progressViewStyle(CircularProgressViewStyle())
-                    Spacer()
-                }
-                .padding()
-            } else if viewModel.bookCopies.isEmpty {
-                EmptyStateCopyView {
-                    showAddCopySheet = true
+            // Kopya listesi veya boş durum
+            if viewModel.bookCopies.isEmpty {
+                if authService.hasPermission(.manageBooks) {
+                    EmptyStateCopyView(onAddCopy: { showAddCopySheet = true })
+                } else {
+                    Text("Bu kitabın henüz fiziksel kopyası bulunmuyor")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .padding()
                 }
             } else {
-                LazyVStack(spacing: 12) {
+                VStack(spacing: 12) {
                     ForEach(viewModel.bookCopies) { copy in
                         BookCopyRowView(
                             copy: copy,
@@ -376,7 +367,7 @@ struct BookCopyRowView: View {
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(.thinMaterial) 
+        .background(.thinMaterial)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
         .overlay(
@@ -461,15 +452,17 @@ struct EmptyStateCopyView: View {
 // MARK: - Preview
 struct BookDetailView_Previews: PreviewProvider {
     static var previews: some View {
-        BookDetailView(
-            bookTemplate: BookTemplate(
-                title: "Örnek Kitap",
-                author: "Test Yazar",
-                isbn: "123456789",
-                publisher: "Test Yayınevi"
+        NavigationView {
+            BookDetailView(
+                bookTemplate: BookTemplate(
+                    title: "Örnek Kitap",
+                    author: "Test Yazar",
+                    isbn: "123456789",
+                    publisher: "Test Yayınevi"
+                )
             )
-        )
-        .environmentObject(AuthenticationService.shared)
-        .environmentObject(NetworkManager.shared)
+            .environmentObject(AuthenticationService.shared)
+            .environmentObject(NetworkManager.shared)
+        }
     }
 }

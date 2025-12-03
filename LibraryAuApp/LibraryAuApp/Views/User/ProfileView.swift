@@ -97,6 +97,8 @@ struct ProfileView: View {
                 TrashView()
             }
         }
+        .navigationViewStyle(.stack)
+        .accentColor(.ankaraLightBlue)
         .confirmationDialog(
             "Çıkış Yap",
             isPresented: $showingLogoutConfirmation,
@@ -115,6 +117,7 @@ struct ProfileView: View {
             Text(viewModel.alertMessage)
         }
     }
+        
     
     // MARK: - Header Section (Büyük başlık + Logo)
     private var headerSection: some View {

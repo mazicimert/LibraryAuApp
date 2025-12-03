@@ -14,7 +14,6 @@ struct StudentListView: View {
     // MARK: - Properties
     @StateObject private var viewModel = StudentListViewModel()
     @EnvironmentObject var networkManager: NetworkManager
-    @State private var selectedStudentForDetail: Student?
     @State private var showingExportSheet = false
     
     @State private var showingDeleteConfirmation = false
@@ -86,9 +85,6 @@ struct StudentListView: View {
             .sheet(isPresented: $viewModel.showAddStudentSheet) {
                 AddStudentView(viewModel: viewModel)
             }
-            .sheet(item: $selectedStudentForDetail) { student in
-                StudentDetailView(student: student)
-            }
             .sheet(isPresented: $viewModel.showShareSheet) {
                 if let url = viewModel.exportURL {
                     ShareSheet(items: [url])
@@ -111,9 +107,9 @@ struct StudentListView: View {
                 }
             } message: {
                 if let student = studentToDelete {
-                    Text("'\(student.fullName)' isimli öğrenciyi silmek istediğinize emin misiniz? Bu işlem geri alınamaz.")
+                    Text("'\(student.fullName)' isimli öğrenciyi silmek istediğine emin misiniz? Bu işlem geri alınamaz.")
                 } else {
-                    Text("Bu öğrenciyi silmek istediğinize emin misiniz?")
+                    Text("Bu öğrenciyi silmek istediğine emin misiniz?")
                 }
             }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
@@ -122,6 +118,8 @@ struct StudentListView: View {
                 Text(viewModel.alertMessage)
             }
         }
+        .navigationViewStyle(.stack) // iPad'de yan yana görünümü engelle
+        .accentColor(.ankaraLightBlue)
         .onAppear {
             if viewModel.students.isEmpty {
                 viewModel.loadStudents()
@@ -168,7 +166,7 @@ struct StudentListView: View {
                 
                 TextField("Öğrenci ara (ad, soyad, numara)...", text: $viewModel.searchText)
                     .textFieldStyle(PlainTextFieldStyle())
-
+                
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -222,16 +220,16 @@ struct StudentListView: View {
                 ScrollView {
                     LazyVStack(spacing: 12) {
                         ForEach(viewModel.filteredStudents) { student in
-                            StudentRowView(
-                                student: student,
-                                onTap: {
-                                    selectedStudentForDetail = student
-                                },
-                                onDelete: {
-                                    confirmDeleteStudent(student)
-                                },
-                                canDelete: viewModel.canAddStudents
-                            )
+                            NavigationLink(destination: StudentDetailView(student: student)) {
+                                StudentRowView(
+                                    student: student,
+                                    onDelete: {
+                                        confirmDeleteStudent(student)
+                                    },
+                                    canDelete: viewModel.canAddStudents
+                                )
+                            }
+                            .buttonStyle(PlainButtonStyle())
                         }
                     }
                     .padding(.horizontal)
@@ -246,13 +244,13 @@ struct StudentListView: View {
     private func confirmDeleteStudent(_ student: Student) {
         // Silme onay dialogu
         studentToDelete = student
-        showingDeleteConfirmation = true    }
+        showingDeleteConfirmation = true
+    }
 }
 
 // MARK: - StudentRowView
 struct StudentRowView: View {
     let student: Student
-    let onTap: () -> Void
     let onDelete: () -> Void
     let canDelete: Bool
     
@@ -307,18 +305,16 @@ struct StudentRowView: View {
             Spacer()
             
             VStack(spacing: 12) {
-                Button(action: onTap) {
-                    Image(systemName: "chevron.right")
-                        .font(.body)
-                        .foregroundColor(.ankaraLightBlue)
-                        .frame(width: 32, height: 32)
-                        .background(Color.ankaraLightBlue.opacity(0.1))
-                        .cornerRadius(8)
-                }
-                .buttonStyle(PlainButtonStyle())
+                // Detay ikonu - NavigationLink otomatik yönlendiriyor
+                Image(systemName: "chevron.right")
+                    .font(.body)
+                    .foregroundColor(.ankaraLightBlue)
+                    .frame(width: 32, height: 32)
+                    .background(Color.ankaraLightBlue.opacity(0.1))
+                    .cornerRadius(8)
                 
                 if canDelete {
-                    Button(action: onDelete) {
+                    Button(action: {}) {
                         Image(systemName: "trash.fill")
                             .font(.body)
                             .foregroundColor(.white)
@@ -327,6 +323,11 @@ struct StudentRowView: View {
                             .cornerRadius(8)
                     }
                     .buttonStyle(PlainButtonStyle())
+                    .highPriorityGesture(
+                        TapGesture().onEnded { _ in
+                            onDelete()
+                        }
+                    )
                 }
             }
         }
@@ -335,8 +336,6 @@ struct StudentRowView: View {
         .background(.thinMaterial)
         .cornerRadius(16)
         .shadow(color: Color.black.opacity(0.05), radius: 5, x: 0, y: 2)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onTap)
     }
 }
 

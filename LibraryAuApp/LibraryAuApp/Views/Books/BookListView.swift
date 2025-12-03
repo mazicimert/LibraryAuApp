@@ -15,7 +15,6 @@ struct BookListView: View {
     @StateObject private var viewModel = BookListViewModel()
     @EnvironmentObject var networkManager: NetworkManager
     @State private var showingBarcodeScannerSheet = false
-    @State private var selectedBookForDetail: BookTemplate?
     
     // Logo kontrolü
     private var hasLogo: Bool {
@@ -72,9 +71,6 @@ struct BookListView: View {
                     viewModel.searchByBarcode(barcode)
                 }
             }
-            .sheet(item: $selectedBookForDetail) { book in
-                BookDetailView(bookTemplate: book)
-            }
             .alert(viewModel.alertTitle, isPresented: $viewModel.showAlert) {
                 // Eğer pending delete varsa, onay butonları göster
                 if viewModel.pendingDeleteBookId != nil {
@@ -91,6 +87,8 @@ struct BookListView: View {
                 Text(viewModel.alertMessage)
             }
         }
+        .navigationViewStyle(.stack) // iPad'de yan yana görünümü engelle
+        .accentColor(.ankaraLightBlue)
         .onAppear {
             if viewModel.bookTemplates.isEmpty {
                 viewModel.loadBooks()
@@ -213,24 +211,20 @@ struct BookListView: View {
                     LazyVStack(spacing: 12) {
                         ForEach(viewModel.filteredBooks) { book in
                             
-                            // YENİ YAPI ENTEGRASYONU
-                            SwipeableRow(content: {
-                                // Mevcut görünüm
-                                BookRowView(book: book)
-                                    .onTapGesture {
-                                        selectedBookForDetail = book
-                                    }
-                            }, onDelete: {
-                                viewModel.deleteBookWithAllCopies(book)
-                            })
-                            .padding(.horizontal) // Listenin kenar boşlukları
-                            
-                            // Ayırıcı çizgi yerine artık kart yapısı kullandığımız için
-                            // spacing yeterli olacaktır, divider'a gerek kalmayabilir.
+                            // NavigationLink ile detay sayfasına geçiş
+                            NavigationLink(destination: BookDetailView(bookTemplate: book)) {
+                                SwipeableRow(content: {
+                                    // Mevcut görünüm
+                                    BookRowView(book: book)
+                                }, onDelete: {
+                                    viewModel.deleteBookWithAllCopies(book)
+                                })
+                            }
+                            .buttonStyle(PlainButtonStyle()) // NavigationLink'in default stil değişikliklerini kaldır
                         }
                     }
+                    .padding(.horizontal)
                     .padding(.top, 8)
-                    .padding(.bottom, 16)
                 }
             }
         }
@@ -239,37 +233,32 @@ struct BookListView: View {
     // MARK: - Toolbar Buttons
     private var toolbarButtons: some View {
         HStack(spacing: 16) {
-            
-            // Barkod tarama butonu
-            Button(action: {
-                showingBarcodeScannerSheet = true
-            }) {
+            // Barkod scanner
+            Button(action: { showingBarcodeScannerSheet = true }) {
                 Image(systemName: "barcode.viewfinder")
                     .font(.title3)
-                    .foregroundStyle(Color.ankaraLightBlue)
-            }
-            .disabled(!networkManager.isOnline)
+            }.foregroundStyle(Color.ankaraLightBlue)
             
-            // Kitap ekleme butonu
+            // Kitap ekleme - sadece yetkili kullanıcılar için
             if viewModel.canAddBooks {
                 Button(action: viewModel.openAddBookForm) {
                     Image(systemName: "plus")
                         .font(.title3)
-                        .foregroundStyle(Color.ankaraLightBlue)
-                }
+                }.foregroundStyle(Color.ankaraLightBlue)
+                    .disabled(!networkManager.isOnline)
             }
         }
     }
 }
 
 // MARK: - BookRowView
-// Kitap listesi satırı
+// Kitap satır görünümü
 struct BookRowView: View {
     let book: BookTemplate
     
     var body: some View {
         HStack(spacing: 12) {
-            // ... (Sol taraf aynı kalacak) ...
+            // Kitap ikonu
             Image(systemName: "book.fill")
                 .font(.title)
                 .foregroundColor(.white)
@@ -284,8 +273,8 @@ struct BookRowView: View {
                 .cornerRadius(12)
                 .shadow(color: Color.ankaraBlue.opacity(0.3), radius: 4, x: 0, y: 2)
             
-            // Kitap bilgileri (Aynı)
-            VStack(alignment: .leading, spacing: 6) {
+            // Kitap bilgileri
+            VStack(alignment: .leading, spacing: 4) {
                 Text(book.title)
                     .font(.system(size: 16, weight: .semibold))
                     .lineLimit(2)

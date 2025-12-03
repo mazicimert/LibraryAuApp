@@ -120,6 +120,8 @@ struct AdminManagementView: View {
                 Text(viewModel.alertMessage)
             }
         }
+        .navigationViewStyle(.stack)
+        .accentColor(.ankaraLightBlue)
         .onAppear {
             if authService.isSuperAdmin && viewModel.adminUsers.isEmpty {
                 viewModel.loadAdminUsers()
