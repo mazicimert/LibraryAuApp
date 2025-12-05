@@ -381,6 +381,7 @@ struct ProfileView: View {
 // MARK: - SettingsView
 struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
+    @Environment(\.openURL) var openURL
     @StateObject private var viewModel = AuthenticationViewModel()
     @EnvironmentObject var networkManager: NetworkManager
     @State private var showingDeleteAccountConfirmation = false
@@ -390,29 +391,28 @@ struct SettingsView: View {
     @State private var isCheckingDeletion = false
     @State private var cancellables = Set<AnyCancellable>()
     
+    
+    // MARK: - App Bilgileri (Buradan düzenleyebilirsiniz)
+    private let appVersion = "1.0.0"
+    private let appBuildNumber = "1"
+    private let developerName = "Mehmet Mert Mazıcı"
+    private let developerEmail = "libraryau.app@gmail.com"
+    private let privacyPolicyURL = "https://tree-bottle-a85.notion.site/A-K-t-phane-Gizlilik-Politikas-2bfc4029a7aa80148b30c8bc1e3fff05"
+    private let termsOfServiceURL = "https://tree-bottle-a85.notion.site/A-K-t-phane-Kullan-m-Ko-ullar-2bfc4029a7aa80338cccea31715f1b66"
+    private let supportURL = "https://tree-bottle-a85.notion.site/A-K-t-phane-Yard-m-Merkezi-2bfc4029a7aa8078a7e2e151ba7e1071"
+    
+    
     var body: some View {
         NavigationView {
             List {
-                Section(header: Text("Genel")) {
-                    NavigationLink(destination: Text("Bildirimler")) {
-                        HStack {
-                            Image(systemName: "bell.fill")
-                                .foregroundColor(.orange)
-                            Text("Bildirimler")
-                        }
-                    }
-                    
-                    NavigationLink(destination: Text("Görünüm")) {
-                        HStack {
-                            Image(systemName: "paintbrush.fill")
-                                .foregroundColor(.purple)
-                            Text("Görünüm")
-                        }
-                    }
-                }
-                
+                // MARK: - Hakkında Bölümü
                 Section(header: Text("Uygulama")) {
-                    NavigationLink(destination: Text("Hakkında")) {
+                    // Hakkında
+                    NavigationLink(destination: AboutView(
+                        appVersion: appVersion,
+                        buildNumber: appBuildNumber,
+                        developerName: developerName
+                    )) {
                         HStack {
                             Image(systemName: "info.circle.fill")
                                 .foregroundColor(.blue)
@@ -420,34 +420,71 @@ struct SettingsView: View {
                         }
                     }
                     
-                    NavigationLink(destination: Text("Gizlilik")) {
+                    // Gizlilik Politikası (Notion)
+                    Button(action: {
+                        openNotionLink(privacyPolicyURL)
+                    }) {
                         HStack {
-                            Image(systemName: "lock.fill")
-                                .foregroundColor(.green)
-                            Text("Gizlilik")
-                        }
-                    }
-                }
-                
-                Section(header: Text("Destek")) {
-                    NavigationLink(destination: Text("Yardım")) {
-                        HStack {
-                            Image(systemName: "questionmark.circle.fill")
-                                .foregroundColor(.indigo)
-                            Text("Yardım")
+                            Image(systemName: "hand.raised.fill")
+                                .foregroundColor(.purple)
+                            Text("Gizlilik Politikası")
+                            Spacer()
+                            Image(systemName: "arrow.up.forward.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
                     }
                     
-                    NavigationLink(destination: Text("Geri Bildirim")) {
+                    // Kullanım Koşulları (Notion)
+                    Button(action: {
+                        openNotionLink(termsOfServiceURL)
+                    }) {
                         HStack {
-                            Image(systemName: "envelope.fill")
-                                .foregroundColor(.red)
-                            Text("Geri Bildirim")
+                            Image(systemName: "doc.text.fill")
+                                .foregroundColor(.orange)
+                            Text("Kullanım Koşulları")
+                            Spacer()
+                            Image(systemName: "arrow.up.forward.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
                         }
                     }
                 }
                 
-                // Hesap Yönetimi Bölümü
+                // MARK: - Destek Bölümü
+                Section(header: Text("Destek")) {
+                    // Yardım (Notion)
+                    Button(action: {
+                        openNotionLink(supportURL)
+                    }) {
+                        HStack {
+                            Image(systemName: "questionmark.circle.fill")
+                                .foregroundColor(.green)
+                            Text("Yardım Merkezi")
+                            Spacer()
+                            Image(systemName: "arrow.up.forward.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    
+                    // İletişim (Mail)
+                    Button(action: {
+                        sendEmail()
+                    }) {
+                        HStack {
+                            Image(systemName: "envelope.fill")
+                                .foregroundColor(.red)
+                            Text("Bize Ulaşın")
+                            Spacer()
+                            Image(systemName: "arrow.up.forward.square")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+                
+                // MARK: - Hesap Yönetimi Bölümü
                 Section(header: Text("Hesap Yönetimi")) {
                     Button(action: {
                         checkAndShowDeleteConfirmation()
@@ -462,15 +499,25 @@ struct SettingsView: View {
                     .disabled(!networkManager.isOnline || isCheckingDeletion)
                 }
                 
+                // MARK: - Versiyon Bilgisi
                 Section {
                     HStack {
                         Text("Versiyon")
                             .foregroundColor(.secondary)
                         Spacer()
-                        Text("1.0.0")
+                        Text("\(appVersion) (\(appBuildNumber))")
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    HStack {
+                        Text("Geliştirici")
+                            .foregroundColor(.secondary)
+                        Spacer()
+                        Text(developerName)
                             .foregroundColor(.secondary)
                     }
                 }
+                .font(.footnote)
             }
             .navigationTitle("Ayarlar")
             .navigationBarTitleDisplayMode(.inline)
@@ -529,6 +576,31 @@ struct SettingsView: View {
     }
     
     // MARK: - Helper Methods
+    private func openNotionLink(_ urlString: String) {
+        guard let url = URL(string: urlString) else { return }
+        openURL(url)
+    }
+    
+    private func sendEmail() {
+        let subject = "AÜ Kütüphane - Destek Talebi"
+        let body = """
+        
+        
+        ---
+        Uygulama: AÜ Kütüphane
+        Versiyon: \(appVersion)
+        Cihaz: \(UIDevice.current.model)
+        iOS: \(UIDevice.current.systemVersion)
+        """
+        
+        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        let encodedBody = body.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        
+        if let url = URL(string: "mailto:\(developerEmail)?subject=\(encodedSubject)&body=\(encodedBody)") {
+            openURL(url)
+        }
+    }
+    
     private func checkAndShowDeleteConfirmation() {
         guard networkManager.isOnline else {
             return
@@ -560,6 +632,113 @@ struct SettingsView: View {
         
         viewModel.performDeleteAccount(password: deleteAccountPassword)
         deleteAccountPassword = ""
+    }
+}
+
+// MARK: - AboutView (Hakkında Ekranı)
+struct AboutView: View {
+    let appVersion: String
+    let buildNumber: String
+    let developerName: String
+    
+    var body: some View {
+        List {
+            Section {
+                VStack(spacing: 16) {
+                    // App Icon
+                    if let appIcon = UIImage(named: "AppIcon") {
+                        Image(uiImage: appIcon)
+                            .resizable()
+                            .frame(width: 100, height: 100)
+                            .cornerRadius(20)
+                            .shadow(radius: 5)
+                    } else {
+                        Image(systemName: "books.vertical.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(.ankaraLightBlue)
+                    }
+                    
+                    Text("AÜ Kütüphane")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                    
+                    Text("Kütüphane Yönetim Sistemi")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    
+                    Text("Versiyon \(appVersion) (\(buildNumber))")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical)
+            }
+            
+            Section(header: Text("Özellikler")) {
+                FeatureRow(icon: "books.vertical", title: "Kitap Yönetimi", description: "Kitap ekleme, düzenleme ve silme")
+                FeatureRow(icon: "person.2", title: "Öğrenci Yönetimi", description: "Öğrenci kayıtları ve takibi")
+                FeatureRow(icon: "arrow.left.arrow.right", title: "Ödünç Takibi", description: "Kitap ödünç alma ve iade işlemleri")
+                FeatureRow(icon: "chart.bar", title: "Raporlama", description: "Detaylı istatistikler ve raporlar")
+                FeatureRow(icon: "wifi.slash", title: "Çevrimdışı Mod", description: "İnternet olmadan da çalışır")
+            }
+            
+            Section(header: Text("Hakkında")) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("LibraryAu, Ankara Üniversitesi Yazılım Mühendisliği Bölümü için geliştirilmiş modern bir kütüphane yönetim sistemidir.Sadece yönetici kullanımına özel olarak tasarlanmış olup, Firebase altyapısı ile güvenli, hızlı ve profesyonel bir yönetim deneyimi sunar.")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                .padding(.vertical, 4)
+            }
+            
+            Section {
+                HStack {
+                    Text("Geliştirici")
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text(developerName)
+                        .fontWeight(.medium)
+                }
+                
+                HStack {
+                    Text("© 2025")
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Text("Tüm hakları saklıdır")
+                        .foregroundColor(.secondary)
+                }
+                .font(.footnote)
+            }
+        }
+        .navigationTitle("Hakkında")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - FeatureRow
+struct FeatureRow: View {
+    let icon: String
+    let title: String
+    let description: String
+    
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundColor(.ankaraLightBlue)
+                .frame(width: 30)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                
+                Text(description)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 

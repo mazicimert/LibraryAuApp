@@ -60,9 +60,6 @@ struct BookListView: View {
                     toolbarButtons
                 }
             }
-            .refreshable {
-                viewModel.refreshBooks()
-            }
             .sheet(isPresented: $viewModel.showAddBookSheet) {
                 AddBookView(viewModel: viewModel)
             }
@@ -225,6 +222,9 @@ struct BookListView: View {
                     }
                     .padding(.horizontal)
                     .padding(.top, 8)
+                }
+                .refreshable {
+                    viewModel.refreshBooks()
                 }
             }
         }
