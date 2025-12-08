@@ -100,6 +100,11 @@ struct AddBookView: View {
                     viewModel.fetchBookInfoFromISBN(barcode)
                 }
             }
+            .alert(viewModel.addBookAlertTitle, isPresented: $viewModel.showAddBookAlert) {
+                Button("Tamam", role: .cancel) { }
+            } message: {
+                Text(viewModel.addBookAlertMessage)
+            }
         }
     }
     

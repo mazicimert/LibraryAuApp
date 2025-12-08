@@ -43,6 +43,10 @@ class BookListViewModel: ObservableObject {
     // Silme işlemi için yeni propertyler
     @Published var pendingDeleteBookId: String? = nil
     @Published var pendingDeleteBookTitle: String? = nil
+    
+    @Published var showAddBookAlert = false
+    @Published var addBookAlertMessage = ""
+    @Published var addBookAlertTitle = ""
 
     
     // MARK: - Private Properties
@@ -240,10 +244,11 @@ extension BookListViewModel {
                 receiveValue: { [weak self] bookInfo in
                     guard let self = self, let info = bookInfo, info.isValid else {
                         print("⚠️ Bu ISBN için kitap bilgisi bulunamadı")
-                        self?.showAlert(
-                            title: "Bilgi Bulunamadı",
-                            message: "Bu ISBN için otomatik kitap bilgisi bulunamadı. Lütfen manuel olarak girin."
-                        )
+                        
+                        self?.addBookAlertTitle = "Bilgi Bulunamadı"
+                        self?.addBookAlertMessage = "Bu ISBN için otomatik kitap bilgisi bulunamadı. Lütfen manuel olarak girin."
+                        self?.showAddBookAlert = true
+                        
                         return
                     }
                     

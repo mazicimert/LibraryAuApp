@@ -551,7 +551,7 @@ struct ManualBarcodeEntryView: View {
     
     var body: some View {
         NavigationView {
-            VStack(spacing: 24) {
+            VStack(spacing: 20) {
                 
                 // Başlık
                 VStack(spacing: 8) {

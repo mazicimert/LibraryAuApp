@@ -96,6 +96,10 @@ struct BorrowBookView: View {
                     showingBookSearch = false
                 }
             }
+            .onAppear {
+                // Ekran her açıldığında verileri tazeleyerek yeni eklenen kitapları gör
+                viewModel.refreshData()
+            }
         }
     }
     
@@ -185,13 +189,6 @@ struct BorrowBookView: View {
                     .keyboardType(.numbersAndPunctuation)
                     .onSubmit {
                         viewModel.searchBookByBarcode()
-                    }
-                    .onChange(of: viewModel.borrowBookBarcode) { oldValue , newValue in
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                            if newValue == viewModel.borrowBookBarcode, newValue.count >= 8 {
-                                viewModel.searchBookByBarcode()
-                            }
-                        }
                     }
                 
                 Button("Ara") {

@@ -853,7 +853,6 @@ extension FirebaseService {
                         promise(.failure(error))
                         return
                     }
-                    
                     // 3. Her bir kopyayı geri getirme işlemini batch'e ekle
                     snapshot?.documents.forEach { doc in
                         let copyRef = self.db.collection(Collections.bookCopies).document(doc.documentID)
