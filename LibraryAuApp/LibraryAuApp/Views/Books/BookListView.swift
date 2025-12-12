@@ -18,7 +18,7 @@ struct BookListView: View {
     
     // Logo kontrolü
     private var hasLogo: Bool {
-        UIImage(named: "ankara_university_logo_black") != nil
+        UIImage(named: "yazılım_kütüphanem_logo") != nil
     }
     
     // MARK: - Body
@@ -104,10 +104,10 @@ struct BookListView: View {
             
             // Logo
             if hasLogo {
-                Image("ankara_university_logo_black")
+                Image("yazılım_kütüphanem_logo")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 50, height: 50)
+                    .frame(width: 60, height: 60)
                     .clipShape(Circle())
                     .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
                     .background(Color.clear)

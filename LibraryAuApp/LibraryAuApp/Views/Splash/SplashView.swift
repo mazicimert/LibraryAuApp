@@ -8,11 +8,6 @@ struct SplashView: View {
     @State private var progressOpacity: Double = 0.0
     @State private var isAnimating = false
     
-    // Logo kontrolü
-    private var hasLogo: Bool {
-        UIImage(named: "ankara_university_logo") != nil
-    }
-    
     var body: some View {
         ZStack {
             // Arka plan gradient
@@ -72,38 +67,18 @@ struct SplashView: View {
     // MARK: - Logo Section
     private var logoSection: some View {
         ZStack {
-            // Arka plan halkaları
-            Circle()
-                .fill(Color.white.opacity(0.12))
-                .frame(width: 160, height: 160)
-            
-            Circle()
-                .stroke(Color.white.opacity(0.25), lineWidth: 2.5)
-                .frame(width: 140, height: 140)
-            
-            Circle()
-                .stroke(Color.ankaraGold.opacity(0.35), lineWidth: 1.5)
-                .frame(width: 125, height: 125)
-            
-            // Logo veya fallback
-            Group {
-                if hasLogo {
-                    Image("ankara_university_logo")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 105, height: 105)
-                } else {
-                    // Fallback icon
-                    Image(systemName: "building.columns.fill")
-                        .font(.system(size: 58))
-                        .foregroundColor(.white)
-                }
-            }
-            .scaleEffect(logoScale)
-            .opacity(logoOpacity)
-            .shadow(color: .black.opacity(0.25), radius: 12, x: 0, y: 6)
+            // Logonun kendisi
+            Image("yazılım_kütüphanem_logo")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 180, height: 180)
+                .shadow(color: .white.opacity(0.5), radius: 2, x: 0, y: 0)
+                .shadow(color: .white.opacity(0.3), radius: 8, x: 0, y: 0)
         }
+        .drawingGroup() // GPU ile çalıştırır performans için ekledm.
         .scaleEffect(isAnimating ? 1.05 : 1.0)
+        .scaleEffect(logoScale)
+        .opacity(logoOpacity)
         .animation(
             Animation.easeInOut(duration: 1.8).repeatForever(autoreverses: true),
             value: isAnimating
@@ -113,7 +88,7 @@ struct SplashView: View {
     // MARK: - Title Section
     private var titleSection: some View {
         VStack(spacing: 16) {
-            Text("Ankara Üniversitesi")
+            Text("Yazılım Kütüphanem")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundColor(.white)
                 .opacity(textOpacity)
