@@ -194,22 +194,25 @@ struct StudentDetailView: View {
             
             // İletişim Bilgileri Kartı
             HStack {
-                Image(systemName: "phone.circle.fill")
+                Image(systemName: "envelope.circle.fill")
                     .font(.title2)
                     .foregroundColor(.ankaraSuccess)
                 
-                Text(student.phoneNumber)
+                Text(student.email)
                     .font(.subheadline)
                     .fontWeight(.medium)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 
                 Spacer()
                 
+                // Mail At Butonu
                 Button(action: {
-                    if let url = URL(string: "tel://\(student.phoneNumber.replacingOccurrences(of: " ", with: ""))") {
+                    if let url = URL(string: "mailto:\(student.email)") {
                         UIApplication.shared.open(url)
                     }
                 }) {
-                    Text("Ara")
+                    Text("Mail Gönder")
                         .font(.caption)
                         .fontWeight(.bold)
                         .padding(.horizontal, 12)
@@ -399,7 +402,7 @@ struct StudentDetailView_Previews: PreviewProvider {
                     name: "Ahmet",
                     surname: "Yılmaz",
                     studentNumber: "12345678",
-                    phoneNumber: "555 123 4567"
+                    email: "test@test.com"
                 )
             )
         }

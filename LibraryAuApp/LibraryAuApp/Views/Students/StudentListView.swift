@@ -164,7 +164,7 @@ struct StudentListView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.gray)
                 
-                TextField("Öğrenci ara (ad, soyad, numara)...", text: $viewModel.searchText)
+                TextField("Öğrenci ara (ad, soyad, no, e-posta)...", text: $viewModel.searchText)
                     .textFieldStyle(PlainTextFieldStyle())
                 
             }
@@ -292,10 +292,10 @@ struct StudentRowView: View {
                 }
                 
                 HStack(spacing: 4) {
-                    Image(systemName: "phone.fill")
+                    Image(systemName: "envelope.fill")
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                    Text(student.phoneNumber)
+                    Text(student.email)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .lineLimit(1)

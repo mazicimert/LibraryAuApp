@@ -157,7 +157,7 @@ struct AddStudentView: View {
                     .autocapitalization(.none)
                     .disableAutocorrection(true)
                     .onSubmit {
-                        focusedField = .phoneNumber
+                        focusedField = .email
                     }
                     .onChange(of: viewModel.newStudentNumber) { oldValue ,newValue in
                         
@@ -176,27 +176,22 @@ struct AddStudentView: View {
                 }
             }
             
-            // Telefon Numarası
+            // Email
             HStack {
-                Text("Telefon *")
+                Text("E-posta *")
                     .frame(width: 80, alignment: .leading)
                 
-                TextField("555 123 4567", text: $viewModel.newStudentPhoneNumber)
-                    .focused($focusedField, equals: .phoneNumber)
-                    .keyboardType(.numberPad)
-                    .onChange(of: viewModel.newStudentPhoneNumber) { oldValue,newValue in
-                        
-                        // Sadece formatlanmamış değişiklikte çalış
-                        if oldValue != newValue {
-                            viewModel.formatPhoneNumberInput(newValue)
-                        }
-                    }
+                TextField("ornek@okul.edu.tr", text: $viewModel.newStudentEmail)
+                    .focused($focusedField, equals: .email)
+                    .keyboardType(.emailAddress)
+                    .autocapitalization(.none)
+                    .disableAutocorrection(true)
                 
-                if isPhoneNumberValid {
+                if isEmailValid {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.ankaraSuccess)
                         .font(.caption)
-                } else if !viewModel.newStudentPhoneNumber.isEmpty {
+                } else if !viewModel.newStudentEmail.isEmpty {
                     Image(systemName: "exclamationmark.circle.fill")
                         .foregroundColor(.ankaraWarning)
                         .font(.caption)
@@ -263,8 +258,8 @@ struct AddStudentView: View {
                                 .foregroundColor(.secondary)
                         }
                         
-                        if !viewModel.newStudentPhoneNumber.isEmpty {
-                            Text("Tel: \(viewModel.getFormattedPhoneForSave())")
+                        if !viewModel.newStudentEmail.isEmpty {
+                            Text("E-posta: \(viewModel.newStudentEmail)")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -331,7 +326,7 @@ struct AddStudentView: View {
             Button("Sonraki") {
                 focusNextField()
             }
-            .disabled(focusedField == .phoneNumber)
+            .disabled(focusedField == .email)
             
             Spacer()
             
@@ -348,8 +343,8 @@ struct AddStudentView: View {
         viewModel.isStudentNumberUnique(number)
     }
     
-    private var isPhoneNumberValid: Bool {
-        return viewModel.validatePhoneNumber(viewModel.newStudentPhoneNumber)
+    private var isEmailValid: Bool {
+        return viewModel.isValidEmail(viewModel.newStudentEmail)
     }
     
     
@@ -377,8 +372,8 @@ struct AddStudentView: View {
         case .surname:
             focusedField = .studentNumber
         case .studentNumber:
-            focusedField = .phoneNumber
-        case .phoneNumber:
+            focusedField = .email
+        case .email:
             focusedField = nil
         case .none:
             break
@@ -393,7 +388,7 @@ struct AddStudentView: View {
             focusedField = .name
         case .studentNumber:
             focusedField = .surname
-        case .phoneNumber:
+        case .email:
             focusedField = .studentNumber
         case .none:
             break
@@ -406,7 +401,7 @@ enum StudentField: Hashable {
     case name
     case surname
     case studentNumber
-    case phoneNumber
+    case email
 }
 
 // MARK: - ValidationHelpView
@@ -430,52 +425,13 @@ struct ValidationHelpView: View {
                     )
                     
                     HelpRowView(
-                        icon: "phone",
-                        title: "Telefon Numarası",
-                        description: "Geçerli Türkiye telefon formatı (+90 5XX XXX XXXX)"
+                        icon: "envelope",
+                        title: "E-posta Adresi",
+                        description: "Geçerli bir e-posta formatı olmalı (@ ve uzantı içermeli)"
                     )
                 }
-                
-                Section("Örnekler") {
-                    HelpRowView(
-                        icon: "checkmark.circle.fill",
-                        iconColor: .ankaraSuccess,
-                        title: "Doğru Öğrenci No",
-                        description: "22291014, 23290001"
-                    )
-                    
-                    HelpRowView(
-                        icon: "xmark.circle.fill",
-                        iconColor: .ankaraDanger,
-                        title: "Yanlış Öğrenci No",
-                        description: "123 (çok kısa), 123456789 (çok uzun), 22AB1234 (harf içeriyor)"
-                    )
-                    
-                    HelpRowView(
-                        icon: "checkmark.circle.fill",
-                        iconColor: .ankaraSuccess,
-                        title: "Doğru Telefon",
-                        description: "555 123 4567"
-                    )
-                    
-                    HelpRowView(
-                        icon: "xmark.circle.fill",
-                        iconColor: .ankaraDanger,
-                        title: "Yanlış Telefon",
-                        description: "123 456 78 , 612 345 6789"
-                    )
-                }
-                
-                
-                
+        
                 Section("İpuçları") {
-                    HelpRowView(
-                        icon: "lightbulb.fill",
-                        iconColor: .yellow,
-                        title: "Otomatik Format",
-                        description: "Telefon numaraları otomatik olarak formatlanır"
-                    )
-                    
                     HelpRowView(
                         icon: "arrow.clockwise",
                         iconColor: .ankaraLightBlue,

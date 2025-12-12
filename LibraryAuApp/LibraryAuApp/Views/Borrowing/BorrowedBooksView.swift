@@ -772,11 +772,11 @@ struct BorrowDetailSheet: View {
                         iconColor: .blue
                     )
                     
-                    // Telefon
+                    // E-posta
                     DetailRow(
-                        icon: "phone.fill",
-                        title: "Telefon",
-                        value: student.phoneNumber,
+                        icon: "envelope.fill",
+                        title: "E-posta",
+                        value: student.email, 
                         iconColor: .orange
                     )
                 }

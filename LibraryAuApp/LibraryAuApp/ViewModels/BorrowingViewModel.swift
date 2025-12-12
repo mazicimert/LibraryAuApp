@@ -870,8 +870,8 @@ extension BorrowingViewModel {
     func loadDemoData() {
         // Demo öğrenciler
         let demoStudents = [
-            Student(name: "Ahmet", surname: "Yılmaz", studentNumber: "2021001", phoneNumber: "+90 555 123 4567"),
-            Student(name: "Ayşe", surname: "Demir", studentNumber: "2021002", phoneNumber: "+90 555 987 6543")
+            Student(name: "Ahmet", surname: "Yılmaz", studentNumber: "2021001", email: "test1@okul.edu.tr"),
+            Student(name: "Ayşe", surname: "Demir", studentNumber: "2021002", email: "test2@okul.edu.tr")
         ]
         
         // Demo kitaplar

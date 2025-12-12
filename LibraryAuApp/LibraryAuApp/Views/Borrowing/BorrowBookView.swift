@@ -475,9 +475,10 @@ struct StudentSelectedView: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
                 
-                Text("Tel: \(student.phoneNumber)")
+                Text(student.email)
                     .font(.caption)
                     .foregroundColor(.secondary)
+                    .lineLimit(1)
             }
             
             Spacer()

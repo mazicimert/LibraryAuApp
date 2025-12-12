@@ -16,16 +16,16 @@ struct Student: Codable, Identifiable {
     let name: String
     let surname: String
     let studentNumber: String    // Benzersiz öğrenci numarası
-    let phoneNumber: String
+    let email: String
     let createdAt: Timestamp
     var isDeleted: Bool
     var deletedAt: Timestamp?
     
-    init(name: String, surname: String, studentNumber: String, phoneNumber: String) {
+    init(name: String, surname: String, studentNumber: String, email: String) {
         self.name = name
         self.surname = surname
         self.studentNumber = studentNumber
-        self.phoneNumber = phoneNumber
+        self.email = email
         self.createdAt = Timestamp()
         // Varsayılan değerler
         self.isDeleted = false
@@ -47,7 +47,8 @@ extension Student {
         return name.lowercased().contains(term) ||
         surname.lowercased().contains(term) ||
         studentNumber.lowercased().contains(term) ||
-        fullName.lowercased().contains(term)
+        fullName.lowercased().contains(term) ||
+        email.lowercased().contains(term)
     }
     
     // Validasyon kontrolü
@@ -56,6 +57,7 @@ extension Student {
         !surname.isEmpty &&
         !studentNumber.isEmpty &&
         studentNumber.count >= 3  // Minimum 3 haneli numara
+        !email.isEmpty 
     }
     
     // Görüntüleme için formatted text

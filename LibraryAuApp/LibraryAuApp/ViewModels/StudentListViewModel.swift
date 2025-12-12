@@ -29,7 +29,7 @@ class StudentListViewModel: ObservableObject {
     @Published var newStudentName = ""
     @Published var newStudentSurname = ""
     @Published var newStudentNumber = ""
-    @Published var newStudentPhoneNumber = ""
+    @Published var newStudentEmail = ""
     @Published var isAddingStudent = false
     
     // Paylaşım ekranını kontrol etmek için
@@ -53,8 +53,8 @@ class StudentListViewModel: ObservableObject {
         !newStudentSurname.trimmed.isEmpty &&
         newStudentSurname.trimmed.count >= 2 &&
         newStudentNumber.trimmed.count == 8 &&
-        !newStudentPhoneNumber.trimmed.isEmpty &&
-        validatePhoneNumber(newStudentPhoneNumber) &&
+        !newStudentEmail.trimmed.isEmpty &&
+        isValidEmail(newStudentEmail) &&
         isStudentNumberUnique(newStudentNumber.trimmed)
     }
     
@@ -158,7 +158,7 @@ extension StudentListViewModel {
                 student.surname.searchNormalized.contains(searchTerm) ||
                 student.fullName.searchNormalized.contains(searchTerm) ||
                 student.studentNumber.searchNormalized.contains(searchTerm) ||
-                student.phoneNumber.contains(searchTerm)
+                student.email.searchNormalized.contains(searchTerm)
             }
         }
         
@@ -218,14 +218,11 @@ extension StudentListViewModel {
         
         isAddingStudent = true
         
-        // Tam formatlanmış telefon numarası
-        let fullPhoneNumber = getFormattedPhoneForSave()
-        
         let newStudent = Student(
             name: newStudentName.trimmed,
             surname: newStudentSurname.trimmed,
             studentNumber: newStudentNumber.trimmed,
-            phoneNumber: fullPhoneNumber
+            email: newStudentEmail.trimmed.lowercased()
         )
         
         firebaseService.addStudent(newStudent)
@@ -384,7 +381,7 @@ extension StudentListViewModel {
         newStudentName = ""
         newStudentSurname = ""
         newStudentNumber = ""
-        newStudentPhoneNumber = ""
+        newStudentEmail = ""
     }
     
     /// Form validasyon hatalarını al
@@ -413,10 +410,11 @@ extension StudentListViewModel {
             errors.append("Bu öğrenci numarası zaten kullanılıyor")
         }
         
-        if newStudentPhoneNumber.trimmed.isEmpty {
-            errors.append("Telefon numarası boş olamaz")
-        } else if !validatePhoneNumber(newStudentPhoneNumber) {
-            errors.append("Geçerli bir cep telefonu numarası giriniz (5XX XXX XXXX)")
+        // Telefon yerine Email kontrolü
+        if newStudentEmail.trimmed.isEmpty {
+            errors.append("E-posta adresi boş olamaz")
+        } else if !isValidEmail(newStudentEmail) {
+            errors.append("Geçerli bir e-posta adresi giriniz")
         }
         
         return errors
@@ -438,70 +436,12 @@ extension StudentListViewModel {
         }
     }
     
-    /// Telefon numarası input'unu formatla (onChange için)
-    func formatPhoneNumberInput(_ input: String) {
-        // Sadece rakamları al
-        let digits = input.filter { $0.isNumber }
-        
-        // Maksimum 10 rakam
-        let limitedDigits = String(digits.prefix(10))
-        
-        // Boşsa direkt temizle
-        if limitedDigits.isEmpty {
-            DispatchQueue.main.async { [weak self] in
-                self?.newStudentPhoneNumber = ""
-            }
-            return
-        }
-        
-        // Format uygula
-        let formatted = formatPhoneNumberDisplay(limitedDigits)
-        
-        // Sonsuz döngüyü engellemek için sadece değişiklilik olduğnda
-        if formatted != input {
-            DispatchQueue.main.async { [weak self] in
-                self?.newStudentPhoneNumber = formatted
-            }
-        }
+    func isValidEmail(_ email: String) -> Bool {
+        let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
+        let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
+        return emailPredicate.evaluate(with: email)
     }
     
-    
-    /// Telefon numarası görüntüleme formatı
-    private func formatPhoneNumberDisplay(_ digits: String) -> String {
-        guard !digits.isEmpty else { return "" }
-        
-        var result = ""
-        
-        // 5XX XXX XXXX formatı
-        for (index, digit) in digits.enumerated() {
-            if index == 3 || index == 6 {
-                result += " "
-            }
-            result.append(digit)
-        }
-        
-        return result
-    }
-    
-    /// Telefon numarası validasyonu
-    func validatePhoneNumber(_ phone: String) -> Bool {
-        let digits = phone.filter { $0.isNumber }
-        
-        // 10 rakam olmalı ve 5 ile başlamalı
-        return digits.count == 10 && digits.hasPrefix("5")
-    }
-    
-    /// Tam telefon numarası formatı (kaydetmek için)
-    func getFormattedPhoneForSave() -> String {
-        let digits = newStudentPhoneNumber.filter { $0.isNumber }
-        
-        guard digits.count == 10 else {
-            return newStudentPhoneNumber
-        }
-        
-        // +90 5XX XXX XXXX formatı
-        return "+90 \(formatPhoneNumberDisplay(digits))"
-    }
 }
 
 // MARK: - Student Search & Validation
@@ -612,10 +552,10 @@ extension StudentListViewModel {
     
     /// Öğrenci listesini CSV olarak export et
     func exportStudentsToCSV() -> String {
-        var csvContent = "Ad,Soyad,Öğrenci Numarası,Telefon\n"
+        var csvContent = "Ad,Soyad,Öğrenci Numarası,E-posta\n"
         
         for student in students {
-            let line = "\(student.name),\(student.surname),\(student.studentNumber),\(student.phoneNumber)\n"
+            let line = "\(student.name),\(student.surname),\(student.studentNumber),\(student.email)\n"
             csvContent += line
         }
         
@@ -657,10 +597,8 @@ extension StudentListViewModel {
     /// Demo verisi yükle
     func loadDemoData() {
         let demoStudents = [
-            Student(name: "İsim1", surname: "Soyad1", studentNumber: "2022001", phoneNumber: "+90 555 111 1111 "),
-            Student(name: "İsim2", surname: "Soyad2", studentNumber: "2022002", phoneNumber: "+90 555 222 2222"),
-            Student(name: "İsim3", surname: "Soyad3", studentNumber: "2022003", phoneNumber: "+90 555 333 3333"),
-            Student(name: "İsim4", surname: "Soyad4", studentNumber: "2022004", phoneNumber: "+90 555 444 4444")
+            Student(name: "İsim1", surname: "Soyad1", studentNumber: "2022001", email: "isim1@ornek.com"),
+            Student(name: "İsim2", surname: "Soyad2", studentNumber: "2022002", email: "isim2@ornek.com")
         ]
         
         self.students = demoStudents
@@ -673,7 +611,7 @@ extension StudentListViewModel {
         newStudentName = "Demo"
         newStudentSurname = "Öğrenci"
         newStudentNumber = "2024001"
-        newStudentPhoneNumber = "+90 555 000 0000"
+        newStudentEmail = "demo@ogrenci.com"
     }
 }
 #endif
