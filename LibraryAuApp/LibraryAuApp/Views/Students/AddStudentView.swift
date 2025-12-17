@@ -181,7 +181,7 @@ struct AddStudentView: View {
                 Text("E-posta *")
                     .frame(width: 80, alignment: .leading)
                 
-                TextField("ornek@okul.edu.tr", text: $viewModel.newStudentEmail)
+                TextField("ornek@gmail.com", text: $viewModel.newStudentEmail)
                     .focused($focusedField, equals: .email)
                     .keyboardType(.emailAddress)
                     .autocapitalization(.none)
