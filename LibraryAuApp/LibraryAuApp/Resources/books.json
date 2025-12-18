@@ -149,16 +149,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 2
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Bilgi Sistemleri Güvenliğinin Temelleri",
     "YAZAR": "",
@@ -239,16 +230,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 2
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Yapay Sinir Ağları",
     "YAZAR": "Fatma Sönmez Çakır",
@@ -279,16 +261,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "CSS 3",
     "YAZAR": "Çağlar Sarıbıyık",
@@ -319,16 +292,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Uygulamalı Siber Güvenlik ve Hacking",
     "YAZAR": "Mustafa Altınkaynak",
@@ -450,16 +414,6 @@
     "COPY_COUNT": 1
   },
   {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "978-605-2359-65-5",
-    "YAYINEVİ": "Pusula",
-    "EDİTÖR": "Derya Karakoyun",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
     "BAŞLIK": "Oyun Programlama (Set)",
     "YAZAR": "",
     "ISBN NUMARASI": "",
@@ -500,25 +454,17 @@
     "COPY_COUNT": 1
   },
   {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
+    "BAŞLIK": "ASP.NET CORE ile Proje Geliştirmek",
+    "YAZAR": "Ahmet Bilgiç",
+    "ISBN NUMARASI": "978-625-7440-40-0",
+    "YAYINEVİ": "Kodlab",
+    "EDİTÖR": "İrem Soylu",
     "CATEGORY": "",
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "Java ile Programlama ve Veri Yapıları",
     "YAZAR": "Bülent Çobanoğlu",
@@ -609,16 +555,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "SÜPER PYTHON SETİ 3",
     "YAZAR": "",
@@ -699,16 +636,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 5
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Hacking Interface",
     "YAZAR": "Hamza Elbahadır",
@@ -749,16 +677,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "SÜPER PYTHON SETİ 2",
     "YAZAR": "",
@@ -769,66 +688,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Programlama Eğitim Seti",
     "YAZAR": "",
@@ -869,26 +729,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "PYTHON ÖĞRENİYORUM SETİ",
     "YAZAR": "",
@@ -899,36 +741,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
+  
   {
     "BAŞLIK": "Python Tabanlı Algoritma",
     "YAZAR": "Kadir Çamoğlu",
@@ -939,16 +754,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 4
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "SİBER GÜVENLİK EĞİTİM SETİ",
     "YAZAR": "",
@@ -969,16 +775,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 5
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "A'dan Z'ye Siber Güvenlik",
     "YAZAR": "",
@@ -989,16 +786,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 3
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Metasploit ve Penetrasyon Testleri",
     "YAZAR": "Abdulaziz Altıntaş",
@@ -1019,16 +807,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 4
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "JAVA EĞİTİM SETİ",
     "YAZAR": "",
@@ -1039,16 +818,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Algoritma ve Programlama Mantığı",
     "YAZAR": "H.Burak Tungut",
@@ -1059,16 +829,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 4
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "PYTHON EĞİTİM SETİ",
     "YAZAR": "",
@@ -1078,48 +839,7 @@
     "CATEGORY": "",
     "DESCRIPTION": "",
     "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
+  },{
     "BAŞLIK": "Modüler Sisteme Göre Temel Bilgi Teknolojileri",
     "YAZAR": "Ayşegül Koç",
     "ISBN NUMARASI": "978-605-9118-54-5",
@@ -1129,16 +849,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "GLOBAL HACKING VE GÜVENLİK SETİ 2",
     "YAZAR": "",
@@ -1149,16 +860,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Kendi Siteni Kendin Koru",
     "YAZAR": "",
@@ -1168,48 +870,7 @@
     "CATEGORY": "",
     "DESCRIPTION": "",
     "COPY_COUNT": 4
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
+  },{
     "BAŞLIK": "Yazılımcılar İçin İş Başvuru Zamanı",
     "YAZAR": "Gayle Laakman McDowell",
     "ISBN NUMARASI": "978-605-2118-68-9",
@@ -1219,16 +880,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "ARDUINO PROGRAMLAMA EĞİTİM SETİ",
     "YAZAR": "",
@@ -1299,16 +951,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "ARDUİNO ATÖYLE SETİ",
     "YAZAR": "",
@@ -1359,16 +1002,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "WEB PROGRAMLAMA SETİ 2",
     "YAZAR": "",
@@ -1389,16 +1023,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 3
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Sıfırdan İleri Seviyeye PHP Web Programlama",
     "YAZAR": "Emrah Yüksel",
@@ -1419,16 +1044,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Yeni Başlayanlar İçin Kotlin ile Android Programlama",
     "YAZAR": "Ceren Akman",
@@ -1449,16 +1065,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "SİBER GÜVENLİK EĞİTİM SETİ 2",
     "YAZAR": "",
@@ -1469,66 +1076,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "SGAM Siber Güvenlik Araçları ve Metodolojileri",
     "YAZAR": "Şahap Altınbaş",
@@ -1539,16 +1087,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "YAZILIMCILAR İÇİN PROGRAMLAMA SETİ 3",
     "YAZAR": "",
@@ -1559,66 +1098,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "MATLAB",
     "YAZAR": "Gökhun Yayla",
@@ -1639,16 +1119,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 3
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "C# EĞİTİM SETİ 4",
     "YAZAR": "",
@@ -1669,16 +1140,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Projeler ile C#11 ve EF CORE 7.0",
     "YAZAR": "",
@@ -1689,16 +1151,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 5
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "PROGRAMLAMA EĞİTİM SETİ 4",
     "YAZAR": "",
@@ -1718,48 +1171,7 @@
     "CATEGORY": "",
     "DESCRIPTION": "",
     "COPY_COUNT": 5
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
+  },{
     "BAŞLIK": "C/C++ PROGRAMLAMA SETİ 2",
     "YAZAR": "",
     "ISBN NUMARASI": "",
@@ -1789,16 +1201,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 4
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "C/C++ Programlama",
     "YAZAR": "Bülent Çobanoğlu",
@@ -1809,26 +1212,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 3
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "Oracle Database",
     "YAZAR": "Talip Hakan Öztürk",
@@ -1849,26 +1234,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "Nesneye Yönelik Programlama Dilleri ile Temiz Kod",
     "YAZAR": "Mücahit Furkan Ardoğan",
@@ -1879,16 +1246,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "LINUX EĞİTİM SETİ",
     "YAZAR": "",
@@ -1899,26 +1257,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "CentOS Sistem ve Sunucu Yönetimi",
     "YAZAR": "",
@@ -1929,16 +1269,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Android Oyun Programlama",
     "YAZAR": "Şeref Akyüz",
@@ -1949,26 +1280,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "Sıfırdan Uygulamalara Python",
     "YAZAR": "Furkan Değirmenciler",
@@ -2179,26 +1492,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "SİBER GÜVENLİK EĞİTİM SETİ 2",
     "YAZAR": "",
@@ -2209,66 +1504,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "SGAM Siber Güvenlik Araçları ve Metodolojileri",
     "YAZAR": "Şahap Altınbaş",
@@ -2279,16 +1515,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "YAPAY ZEKA KÜTÜPHANESİ(SET)",
     "YAZAR": "",
@@ -2299,16 +1526,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Projelerle Yapay Zekâ ve Bilgisayarlı Görü",
     "YAZAR": "M.Ümit Aksoylu",
@@ -2329,16 +1547,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Derin Öğrenme",
     "YAZAR": "",
@@ -2349,26 +1558,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "Python ile Algoritma ve Programlama",
     "YAZAR": "Kubilay Erkeç",
@@ -2379,36 +1570,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
+  
   {
     "BAŞLIK": "Veri Bilimi için Python",
     "YAZAR": "Bülent Çobanoğlu",
@@ -2429,36 +1593,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 2
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
+  
   {
     "BAŞLIK": "C++",
     "YAZAR": "",
@@ -2469,66 +1606,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "C# EĞİTİM SETİ 4",
     "YAZAR": "",
@@ -2549,36 +1627,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
+  
   {
     "BAŞLIK": "C/C++ Programlama Dili ile Uygulama Geliştirme",
     "YAZAR": "Fatih Başçiftçi",
@@ -2649,16 +1700,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "VERİTABANI EĞİTİM SETİ 2",
     "YAZAR": "",
@@ -2689,16 +1731,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 3
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Oracle Veritabanı Güvenliği ve Sızma Testleri",
     "YAZAR": "Y.Anıl Akduygu",
@@ -2719,36 +1752,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 2
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
+  
   {
     "BAŞLIK": "YAPAY ZEKA MÜHENDİSLİĞİ SETİ 2",
     "YAZAR": "",
@@ -2758,48 +1764,7 @@
     "CATEGORY": "",
     "DESCRIPTION": "",
     "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
+  },{
     "BAŞLIK": "Derin Öğrenme",
     "YAZAR": "",
     "ISBN NUMARASI": "978-605-2118-39-9",
@@ -2809,16 +1774,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Kotlin ile Pratik Uygulamalar",
     "YAZAR": "Anonim",
@@ -2879,16 +1835,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Python'da Modelleme ve Simülasyon",
     "YAZAR": "Allen B.Downey",
@@ -2969,16 +1916,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "ASP.NET MVC ile E-Ticaret",
     "YAZAR": "",
@@ -2989,26 +1927,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "Yazılım Test Teknikleri",
     "YAZAR": "L.Koray Yitmen",
@@ -3039,16 +1959,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 2
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Software Engineering",
     "YAZAR": "",
@@ -3069,26 +1980,8 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
   {
     "BAŞLIK": "PROGRAMLAMAYA GİRİŞ SETİ 2",
     "YAZAR": "",
@@ -3099,36 +1992,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
+  
+  
   {
     "BAŞLIK": "Programlama ve Veri Tabanı Mantığı",
     "YAZAR": "Kadir Çamoğlu",
@@ -3139,68 +2005,9 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 2
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "C/C++ PROGRAMLAMA SETİ",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
     "YAZAR": "",
     "ISBN NUMARASI": "",
     "YAYINEVİ": "",
@@ -3219,16 +2026,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Sıfırdan İleri Seviyeye PHP Web Programlama",
     "YAZAR": "Emrah Yüksel",
@@ -3249,16 +2047,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Javascript Programlama",
     "YAZAR": "İbrahim Çelikbilek",
@@ -3299,66 +2088,7 @@
     "DESCRIPTION": "",
     "COPY_COUNT": 1
   },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
-  {
-    "BAŞLIK": "",
-    "YAZAR": "",
-    "ISBN NUMARASI": "",
-    "YAYINEVİ": "",
-    "EDİTÖR": "",
-    "CATEGORY": "",
-    "DESCRIPTION": "",
-    "COPY_COUNT": 1
-  },
+  
   {
     "BAŞLIK": "Excel 365 ile Veri Analizi ve İş Uygulamaları",
     "YAZAR": "Faruk Çubukçu",

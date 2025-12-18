@@ -12,17 +12,27 @@ import SwiftUI
 struct BookDetailView: View {
     
     // MARK: - Properties
-    let bookTemplate: BookTemplate
+    let initialBookTemplate: BookTemplate
+    
+    @State private var currentBook: BookTemplate
+
     @StateObject private var viewModel = BookDetailViewModel()
     @EnvironmentObject var authService: AuthenticationService
     @EnvironmentObject var networkManager: NetworkManager
+    
     @State private var showAddCopySheet = false
+    @State private var showEditSheet = false
     
     @State private var isDescriptionExpanded: Bool = false
     @State private var isTitleExpanded: Bool = false
     
     @State private var showDeleteConfirmation = false
     @State private var copyToDelete: BookCopy?
+    
+    init(bookTemplate: BookTemplate) {
+        self.initialBookTemplate = bookTemplate
+        _currentBook = State(initialValue: bookTemplate)
+    }
     
     // MARK: - Body
     var body: some View {
@@ -49,21 +59,36 @@ struct BookDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                if authService.hasPermission(.manageBooks) {
-                    Button(action: { showAddCopySheet = true }) {
-                        Image(systemName: "plus")
-                            .font(.title3)
-                            .foregroundStyle(Color.ankaraLightBlue)
+                HStack {
+                    if authService.hasPermission(.manageBooks) {
+                        
+                        Button(action: { showEditSheet = true }) {
+                            Image(systemName: "pencil.circle")
+                                .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
+                        }
+                        .disabled(!networkManager.isOnline)
+                        
+                        Button(action: { showAddCopySheet = true }) {
+                            Image(systemName: "plus")
+                                .font(.title3)
+                                .foregroundStyle(Color.ankaraLightBlue)
+                        }
+                        .disabled(!networkManager.isOnline)
                     }
-                    .disabled(!networkManager.isOnline)
                 }
             }
         }
         .refreshable {
-            viewModel.loadBookCopies(for: bookTemplate.id ?? "")
+            viewModel.loadBookCopies(for: currentBook.id ?? "")
+        }
+        .sheet(isPresented: $showEditSheet) {
+            BookEditView(book: currentBook) { updatedBook in
+                self.currentBook = updatedBook
+            }
         }
         .sheet(isPresented: $showAddCopySheet) {
-            AddCopyView(bookTemplate: bookTemplate, viewModel: viewModel)
+            AddCopyView(bookTemplate: currentBook, viewModel: viewModel)
         }
         .alert("Kopyayı Sil", isPresented: $showDeleteConfirmation) {
             Button("Sil", role: .destructive) {
@@ -77,7 +102,7 @@ struct BookDetailView: View {
             }
         } message: {
             if let copy = copyToDelete {
-                Text("'\(bookTemplate.title)' kitabının #\(copy.copyNumber) numaralı kopyasını silmek istediğinizden emin misiniz?\n\nBarkod: \(copy.displayBarcode)\n\nBu işlem geri alınamaz.")
+                Text("'\(currentBook.title)' kitabının #\(copy.copyNumber) numaralı kopyasını silmek istediğinizden emin misiniz?\n\nBarkod: \(copy.displayBarcode)\n\nBu işlem geri alınamaz.")
             }
         }
         
@@ -88,7 +113,7 @@ struct BookDetailView: View {
             Text(viewModel.alertMessage)
         }
         .onAppear {
-            if let bookId = bookTemplate.id {
+            if let bookId = currentBook.id {
                 viewModel.loadBookCopies(for: bookId)
             }
         }
@@ -100,12 +125,12 @@ struct BookDetailView: View {
             // Ana bilgiler
             VStack(alignment: .leading, spacing: 12) {
                 // Kitap başlığı - daha küçük ve compact
-                Text(bookTemplate.title)
+                Text(currentBook.title)
                     .font(.title2)
                     .fontWeight(.bold)
                     .lineLimit(isTitleExpanded ? nil : 2)
                 
-                if bookTemplate.title.count > 40 {
+                if currentBook.title.count > 40 {
                     Button(action: {
                         withAnimation(.easeInOut) {
                             isTitleExpanded.toggle()
@@ -121,22 +146,22 @@ struct BookDetailView: View {
                 Divider()
                     .padding(.vertical, 4)
                 
-                Text("Yazar: \(bookTemplate.author)")
+                Text("Yazar: \(currentBook.author)")
                     .font(.body)
                     .foregroundColor(.primary)
                 
-                Text("Yayınevi: \(bookTemplate.publisher)")
+                Text("Yayınevi: \(currentBook.publisher)")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                 
-                if !bookTemplate.editor.isEmpty {
-                    Text("Editör: \(bookTemplate.editor)")
+                if !currentBook.editor.isEmpty {
+                    Text("Editör: \(currentBook.editor)")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                 }
                 
-                if !bookTemplate.isbn.isEmpty {
-                    Text("ISBN: \(bookTemplate.isbn)")
+                if !currentBook.isbn.isEmpty {
+                    Text("ISBN: \(currentBook.isbn)")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 8)
@@ -147,13 +172,13 @@ struct BookDetailView: View {
             }
             
             // Kategori
-            if !bookTemplate.category.isEmpty {
+            if !currentBook.category.isEmpty {
                 HStack {
                     Text("Kategori:")
                         .font(.subheadline)
                         .fontWeight(.medium)
                     
-                    Text(bookTemplate.category)
+                    Text(currentBook.category)
                         .font(.subheadline)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 4)
@@ -164,13 +189,13 @@ struct BookDetailView: View {
             }
             
             // Açıklama
-            if !bookTemplate.description.isEmpty {
+            if !currentBook.description.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Açıklama")
                         .font(.headline)
                     
                     // MARK: - Açıklama Metni (Değişiklik burada yapıldı)
-                    Text(bookTemplate.description)
+                    Text(currentBook.description)
                         .font(.body)
                     // Metin genişletilmediyse, 5 satır ile sınırla.
                         .lineLimit(isDescriptionExpanded ? nil : 5)
@@ -187,7 +212,7 @@ struct BookDetailView: View {
                             .foregroundColor(.ankaraLightBlue)
                     }
                     
-                    .opacity(bookTemplate.description.count > 150 ? 1 : 0) // Örn. 150 karakterden fazlaysa göster
+                    .opacity(currentBook.description.count > 150 ? 1 : 0) // Örn. 150 karakterden fazlaysa göster
                 }
                 .onTapGesture {
                     // Metne tıklayarak genişletme

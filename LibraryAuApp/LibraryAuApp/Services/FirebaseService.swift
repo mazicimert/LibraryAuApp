@@ -665,15 +665,49 @@ extension FirebaseService {
             
             do {
                 let booksData = try JSONDecoder().decode([BookData].self, from: data)
+                
+                // 1. Başlığı boş olanları filtrele
+                let validBooks = booksData.filter { !($0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }
+                print("📊 Toplam: \(booksData.count), Geçerli Kitap: \(validBooks.count)")
+                
                 let group = DispatchGroup()
                 var hasError = false
                 var lastError: Error?
                 
-                for (index, bookData) in booksData.enumerated() {
+                for (index, bookData) in validBooks.enumerated() {
                     group.enter()
                     
-                    let template = bookData.toBookTemplate()
+                    // --- KRİTİK DÜZELTME: ID ve ISBN YÖNETİMİ ---
+                    
+                    // 1. Book ID'yi sıralı olarak garanti et
                     let bookId = index + 1
+                    
+                    // 2. ISBN Temizliği: Sadece rakamları al (Tire, boşluk, harf silinir)
+                    let rawISBN = bookData.isbn
+                    let cleanISBN = rawISBN.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+                    
+                    // 3. Barkod Belirleme Stratejisi
+                    // Eğer temizlenmiş ISBN boşsa veya geçersizse, otomatik LIB barkodu kullan
+                    // BarcodeGenerator'a 'isbn' parametresi olarak bunu göndereceğiz, böylece tek kopya olsa bile barkodu dolu olacak.
+                    let finalBarcodeToUse: String
+                    if cleanISBN.count >= 10 { // Geçerli bir ISBN uzunluğu varsa
+                        finalBarcodeToUse = cleanISBN
+                    } else {
+                        // ISBN yoksa veya bozuksa: LIB formatı üret (LIB + 001 + 001)
+                        print("⚠️ Kitap ID: \(bookId) ('\(bookData.title)') için ISBN geçersiz. Otomatik LIB barkodu atandı.")
+                        finalBarcodeToUse = "LIB\(String(format: "%03d", bookId))001"
+                    }
+                    
+                    // BookTemplate oluştur
+                    let template = BookTemplate(
+                        title: bookData.title,
+                        author: bookData.author,
+                        isbn: finalBarcodeToUse, // Temizlenmiş veya üretilmiş barkodu kaydet
+                        publisher: bookData.publisher,
+                        editor: bookData.editor,
+                        category: bookData.category,
+                        description: bookData.description
+                    )
                     
                     
                     // BookTemplate'i ekle ve ID'yi al
@@ -686,18 +720,24 @@ extension FirebaseService {
                             defer { group.leave() }
                             
                             if let error = error {
-                                hasError = true
-                                lastError = error
+                                print("❌ Template hatası (\(bookData.title)): \(error.localizedDescription)")
+                                hasError = true; lastError = error
                                 return
                             }
                             
-                            // BookCopy'leri gerçek ID ile oluştur
+                            // 3. Kopyaları Oluştur
+                            // cleanISBN yerine finalBarcodeToUse gönderiyoruz.
+                            // Böylece BarcodeGenerator "tek kopya" olsa bile dolu bir string alıyor.
                             let copies = BarcodeGenerator.createBookCopies(
                                 bookId: bookId,
-                                isbn: bookData.isbn,
+                                isbn: finalBarcodeToUse,
                                 copyCount: bookData.copyCount,
                                 bookTemplateId: realBookTemplateId
                             )
+                            
+                            if copies.isEmpty {
+                                print("❌ HATA: '\(bookData.title)' için kopya üretilemedi! (ID: \(bookId))")
+                            }
                             
                             // Kopyaları ekle
                             for copy in copies {
@@ -726,13 +766,16 @@ extension FirebaseService {
                 
                 group.notify(queue: .main) {
                     if hasError, let error = lastError {
+                        print("❌ Yükleme hatalarla tamamlandı.")
                         promise(.failure(error))
                     } else {
+                        print("✅✅✅ Tüm kitaplar (\(validBooks.count) adet) başarıyla yüklendi!")
                         promise(.success(()))
                     }
                 }
                 
             } catch {
+                print("❌ JSON Decode Hatası: \(error)")
                 promise(.failure(error))
             }
         }.eraseToAnyPublisher()

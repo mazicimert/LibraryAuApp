@@ -101,7 +101,8 @@ struct MainTabView: View {
             
         }
         .accentColor(.ankaraBlue)
-        .onAppear {
+        .task {
+            print("🚀 MainTabView Task Başladı!")
             checkAndLoadInitialData()
             
             // Eğer kullanıcı zaten giriş yapmış bir süper admin ise dinlemeyi başlat
@@ -119,10 +120,8 @@ struct MainTabView: View {
     
     // MARK: - Initial Data Loading
     private func checkAndLoadInitialData() {
-        let hasLoadedData = UserDefaults.standard.bool(forKey: "hasLoadedInitialData")
-        
-        guard !hasLoadedData, networkManager.isOnline else {
-            print("📊 Veri yükleme atlandı - hasLoadedData: \(hasLoadedData), online: \(networkManager.isOnline)")
+        guard networkManager.isOnline else {
+            print("⚠️ İnternet yok, veri kontrolü yapılamadı.")
             return
         }
         
