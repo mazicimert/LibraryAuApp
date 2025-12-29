@@ -29,20 +29,12 @@ class BarcodeGenerator {
         
         var copies: [BookCopy] = []
         let startingCopyNumber = getNextCopyNumber(from: existingCopies)
-        let totalCopies = existingCopies.count + copyCount
         
         for i in 0..<copyCount {
             let copyNumber = startingCopyNumber + i
             
-            let barcode: String
-            
-            if totalCopies == 1 {
-                // Tek kopya: ISBN kullan
-                barcode = isbn
-            } else {
-                // Çoklu kopya: LIB formatı
-                barcode = "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
-            }
+            // Format: LIB + 001 (Kitap ID) + 001 (Kopya No) -> Örn: LIB001001
+            let barcode = generateLIBBarcode(bookId: bookId, copyNumber: copyNumber)
             
             let copy = BookCopy(
                 bookId: bookId,  // ← Burada bookId kullan
@@ -64,20 +56,19 @@ class BarcodeGenerator {
     ///   - bookId: Kitap ID'si
     ///   - copyNumber: Kopya numarası
     /// - Returns: LIB formatında barkod string'i
-    private static func generateLIBBarcode(bookId: Int, copyNumber: Int) -> String {
-        let paddedBookId = String(format: "%03d", bookId)        // 001, 002, 003...
-        let paddedCopyNumber = String(format: "%03d", copyNumber) // 001, 002, 003...
-        return "LIB\(paddedBookId)\(paddedCopyNumber)"
+    static func generateLIBBarcode(bookId: Int, copyNumber: Int) -> String {
+        return "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
     }
     
     // MARK: - Sonraki Kopya Numarası Bulma
     /// Var olan kopyalardan sonraki kopya numarasını belirler
     /// - Parameter existingCopies: Var olan kopyalar
     /// - Returns: Sonraki kullanılabilir kopya numarası
-    private static func getNextCopyNumber(from existingCopies: [BookCopy]) -> Int {
-        guard !existingCopies.isEmpty else { return 1 }
-        let maxCopyNumber = existingCopies.map { $0.copyNumber }.max() ?? 0
-        return maxCopyNumber + 1
+    static func getNextCopyNumber(from copies: [BookCopy]) -> Int {
+        guard let lastCopy = copies.max(by: { $0.copyNumber < $1.copyNumber }) else {
+            return 1
+        }
+        return lastCopy.copyNumber + 1
     }
     
     // MARK: - Barkod Validasyon
@@ -128,27 +119,23 @@ class BarcodeGenerator {
     static func parseLIBBarcode(_ barcode: String) -> (bookId: Int, copyNumber: Int)? {
         guard barcode.hasPrefix("LIB"), barcode.count == 9 else { return nil }
         
-        let numericPart = String(barcode.dropFirst(3))
-        let bookIdString = String(numericPart.prefix(3))
-        let copyNumberString = String(numericPart.suffix(3))
-        
-        guard let bookId = Int(bookIdString),
-              let copyNumber = Int(copyNumberString) else {
+        let numbers = barcode.dropFirst(3) // "LIB" kısmını at
+        guard let bookId = Int(numbers.prefix(3)),
+              let copyNum = Int(numbers.suffix(3)) else {
             return nil
         }
         
-        return (bookId: bookId, copyNumber: copyNumber)
+        return (bookId: bookId, copyNumber: copyNum)
     }
     
     // MARK: - Demo/Test Verileri
     /// Test amaçlı örnek barkodlar oluşturur
     static func generateSampleBarcodes() -> [String] {
         return [
-            "978-605-9129-68-8",     // ISBN örneği
-            "LIB001001",             // LIB formatı kitap 1, kopya 1
-            "LIB001002",             // LIB formatı kitap 1, kopya 2
-            "LIB002001",             // LIB formatı kitap 2, kopya 1
-            "978-625-7407-02-1"      // Başka bir ISBN örneği
+            "LIB001001",
+            "LIB001002",
+            "LIB002001",
+            "LIB050001"
         ]
     }
 }

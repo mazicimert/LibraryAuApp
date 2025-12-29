@@ -677,32 +677,17 @@ extension FirebaseService {
                 for (index, bookData) in validBooks.enumerated() {
                     group.enter()
                     
-                    // --- KRİTİK DÜZELTME: ID ve ISBN YÖNETİMİ ---
-                    
-                    // 1. Book ID'yi sıralı olarak garanti et
                     let bookId = index + 1
                     
                     // 2. ISBN Temizliği: Sadece rakamları al (Tire, boşluk, harf silinir)
                     let rawISBN = bookData.isbn
                     let cleanISBN = rawISBN.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
                     
-                    // 3. Barkod Belirleme Stratejisi
-                    // Eğer temizlenmiş ISBN boşsa veya geçersizse, otomatik LIB barkodu kullan
-                    // BarcodeGenerator'a 'isbn' parametresi olarak bunu göndereceğiz, böylece tek kopya olsa bile barkodu dolu olacak.
-                    let finalBarcodeToUse: String
-                    if cleanISBN.count >= 10 { // Geçerli bir ISBN uzunluğu varsa
-                        finalBarcodeToUse = cleanISBN
-                    } else {
-                        // ISBN yoksa veya bozuksa: LIB formatı üret (LIB + 001 + 001)
-                        print("⚠️ Kitap ID: \(bookId) ('\(bookData.title)') için ISBN geçersiz. Otomatik LIB barkodu atandı.")
-                        finalBarcodeToUse = "LIB\(String(format: "%03d", bookId))001"
-                    }
-                    
                     // BookTemplate oluştur
                     let template = BookTemplate(
                         title: bookData.title,
                         author: bookData.author,
-                        isbn: finalBarcodeToUse, // Temizlenmiş veya üretilmiş barkodu kaydet
+                        isbn: cleanISBN, // ISBN sadece bilgi amaçlı template'de duruyor
                         publisher: bookData.publisher,
                         editor: bookData.editor,
                         category: bookData.category,
@@ -710,7 +695,7 @@ extension FirebaseService {
                     )
                     
                     
-                    // BookTemplate'i ekle ve ID'yi al
+                    // Veritabanı İşlemleri
                     do {
                         let docRef = try self.db.collection(Collections.bookTemplates).addDocument(from: template)
                         let realBookTemplateId = docRef.documentID
@@ -720,24 +705,16 @@ extension FirebaseService {
                             defer { group.leave() }
                             
                             if let error = error {
-                                print("❌ Template hatası (\(bookData.title)): \(error.localizedDescription)")
                                 hasError = true; lastError = error
                                 return
                             }
                             
-                            // 3. Kopyaları Oluştur
-                            // cleanISBN yerine finalBarcodeToUse gönderiyoruz.
-                            // Böylece BarcodeGenerator "tek kopya" olsa bile dolu bir string alıyor.
                             let copies = BarcodeGenerator.createBookCopies(
                                 bookId: bookId,
-                                isbn: finalBarcodeToUse,
+                                isbn: cleanISBN,
                                 copyCount: bookData.copyCount,
                                 bookTemplateId: realBookTemplateId
                             )
-                            
-                            if copies.isEmpty {
-                                print("❌ HATA: '\(bookData.title)' için kopya üretilemedi! (ID: \(bookId))")
-                            }
                             
                             // Kopyaları ekle
                             for copy in copies {

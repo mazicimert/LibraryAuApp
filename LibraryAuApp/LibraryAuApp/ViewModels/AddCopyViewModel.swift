@@ -37,24 +37,8 @@ class AddCopyViewModel: ObservableObject {
     var barcodeFormatDescription: String {
         guard let bookTemplate = bookTemplate else { return "" }
         
-        let totalCopies = existingCopies.count + copyCount
-        let hasExistingISBNOnly = existingCopies.count == 1 &&
-        existingCopies.first?.barcodeType == .isbn
-        
-        if existingCopies.isEmpty && copyCount == 1 {
-            // Hiç kopya yok ve sadece 1 tane eklenecek
-            return "Tek kopya olduğu için ISBN barkodu kullanılacak: \(bookTemplate.isbn)"
-        } else if existingCopies.isEmpty && copyCount > 1 {
-            // Hiç kopya yok ve birden fazla eklenecek
-            return "Birden fazla kopya eklediğiniz için tüm kopyalar LIB formatında olacak (LIB + Kitap ID + Kopya Numarası)"
-        } else if totalCopies == 1 {
-            // Mevcut kopya yok, yeni 1 kopya eklenecek
-            return "Tek kopya olduğu için ISBN barkodu kullanılacak: \(bookTemplate.isbn)"
-        } else if hasExistingISBNOnly {
-            return "Mevcut ISBN kopyası LIB formatına dönüştürülecek, yeni kopyalar LIB formatında olacak"
-        } else {
-            return "LIB formatında barkodlar oluşturulacak (LIB + Kitap ID + Kopya Numarası)"
-        }
+        // Eski karmaşık mantığı siliyoruz.
+        return "Sistem tarafından otomatik olarak sıralı LIB barkodları (Örn: LIB001...) oluşturulacaktır. ISBN sadece kitap bilgisi olarak saklanır."
     }
     
     // MARK: - Setup

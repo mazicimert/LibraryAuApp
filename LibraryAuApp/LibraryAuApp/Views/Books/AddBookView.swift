@@ -114,7 +114,6 @@ struct AddBookView: View {
             .font(.subheadline)
             .fontWeight(.semibold)
             .padding(.top , 8)
-                
         ) {
             // TITLE
             TextField("Kitap Adı *", text: $viewModel.newBookTitle)
@@ -155,10 +154,11 @@ struct AddBookView: View {
                         }
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 6)
                         .background(Color.ankaraLightBlue)
                         .cornerRadius(8)
                     }
+                    .buttonStyle(PlainButtonStyle())
                     .disabled(viewModel.isFetchingBookInfo)
                 }
                 
@@ -171,7 +171,7 @@ struct AddBookView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 2)
                 }
                 
                 // ISBN formatı göster
@@ -184,9 +184,10 @@ struct AddBookView: View {
                             .font(.caption)
                             .foregroundColor(.green)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 2)
                 }
             }
+            .padding(.vertical, 4)
             
             // PUBLISHER
             TextField("Yayınevi *", text: $viewModel.newBookPublisher)
@@ -390,15 +391,9 @@ struct AddBookView: View {
     
     /// Önizleme için barkod oluştur
     private func generatePreviewBarcode(copyNumber: Int) -> String {
-        let isbn = viewModel.newBookISBN.trimmed
-        
-        if initialCopyCount == 1 {
-            return isbn
-        } else {
-            
-            let bookId = viewModel.nextBookId
-            return "LIB\(String(format: "%03d", bookId))\(String(format: "%03d", copyNumber))"
-        }
+        // ARTIK SADECE LIB FORMATI
+        let bookId = viewModel.nextBookId
+        return BarcodeGenerator.generateLIBBarcode(bookId: bookId, copyNumber: copyNumber)
     }
     
     /// Kitap ve kopyaları ekle

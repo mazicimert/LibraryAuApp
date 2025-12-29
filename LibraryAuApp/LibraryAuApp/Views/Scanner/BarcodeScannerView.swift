@@ -760,12 +760,12 @@ struct BarcodeValidationHelper {
         
         switch type {
         case .isbn:
-            return "ISBN - Uluslararası Standart Kitap Numarası"
+            return "ISBN (Sadece Arama İçin Kullanılabilir)" // Kullanıcıyı uyarıyoruz
         case .lib:
             if let (bookId, copyNumber) = BarcodeGenerator.parseLIBBarcode(barcode) {
                 return "Kütüphane Barkodu - Kitap #\(bookId), Kopya #\(copyNumber)"
             }
-            return "Kütüphane Barkodu"
+            return "Geçerli Kütüphane Barkodu"
         }
     }
 }
